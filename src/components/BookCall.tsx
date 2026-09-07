@@ -4,6 +4,7 @@ import { Calendar, ArrowUpRight } from "lucide-react";
 import { fadeInUp, staggerContainer } from "../utils/animations";
 import { attributionSource, getAttribution } from "@/lib/attribution";
 import { loadCalEmbed } from "@/lib/calEmbed";
+import { track } from "@/lib/analytics";
 
 /* Cal.com carries UTMs through to the booking webhook, so a booked call can be
    traced back to the reel that produced it. Falls back to the Google Calendar
@@ -23,11 +24,24 @@ const BookCall = () => {
       hideEventTypeDetails: false,
       layout: "month_view",
     });
+    /* Namespaced subscription: the top-level Cal object does not carry this
+       namespace's events, so the handler has to hang off cal itself. */
+    cal?.("on", {
+      action: "bookingSuccessful",
+      callback: () => track("calcom_booked"),
+    });
   }, []);
 
   const openGoogleCalendarFallback = () => {
     window.open(GOOGLE_CALENDAR_LINK, "_blank", "noopener,noreferrer");
   };
+
+  /* Fires on the button itself rather than from the embed, because the Cal
+     popup is opened by embed.js's own listener via data-cal-link and there is
+     no React handler on that path. Doing it here also means the event still
+     records when VITE_CAL_LINK is unset and the button falls through to
+     Google Calendar. */
+  const trackBookingIntent = () => track("calcom_open", { path: CAL_LINK ? "cal" : "google-fallback" });
 
   /* Same UTM/source data withAttribution() used to append to the outbound
      link — now passed as embed config so the popup's booking URL carries it. */
@@ -78,7 +92,7 @@ const BookCall = () => {
                   Google Calendar link so booking never breaks. */}
               <motion.button
                 variants={fadeInUp as unknown as Variants}
-                onClick={CAL_LINK ? undefined : openGoogleCalendarFallback}
+                onClick={CAL_LINK ? trackBookingIntent : () => { trackBookingIntent(); openGoogleCalendarFallback(); }}
                 data-cal-namespace={CAL_LINK ? CAL_NAMESPACE : undefined}
                 data-cal-link={CAL_LINK ? calEventPath : undefined}
                 data-cal-config={CAL_LINK ? JSON.stringify(calConfig) : undefined}

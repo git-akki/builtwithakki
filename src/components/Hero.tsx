@@ -2,9 +2,20 @@ import { useRef } from "react";
 import { motion, useMotionValue, useSpring, Variants } from "framer-motion";
 import { ArrowRight, Zap } from "lucide-react";
 import { fadeInUp, staggerContainer } from "../utils/animations";
+import { track } from "@/lib/analytics";
 import TechStack from "./TechStack";
 
-const MagneticButton = ({ children, className, href }: { children: React.ReactNode; className: string; href: string }) => {
+const MagneticButton = ({
+  children,
+  className,
+  href,
+  onClick,
+}: {
+  children: React.ReactNode;
+  className: string;
+  href: string;
+  onClick?: () => void;
+}) => {
   const ref = useRef<HTMLAnchorElement>(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -25,6 +36,7 @@ const MagneticButton = ({ children, className, href }: { children: React.ReactNo
       style={{ x: sx, y: sy }}
       onMouseMove={handleMove}
       onMouseLeave={() => { x.set(0); y.set(0); }}
+      onClick={onClick}
       whileTap={{ scale: 0.97 }}
       className={className}
     >
@@ -93,6 +105,7 @@ const Hero = () => {
           >
             <MagneticButton
               href="#case-studies"
+              onClick={() => track("cta_click", { source: "hero-primary" })}
               className="shimmer btn-premium btn btn-md btn-solid btn-arrow w-full sm:w-auto"
             >
               <span className="btn-label">
@@ -105,6 +118,7 @@ const Hero = () => {
             </MagneticButton>
             <MagneticButton
               href="#book-call"
+              onClick={() => track("cta_click", { source: "hero-secondary" })}
               className="shimmer btn btn-md btn-outline btn-arrow w-full sm:w-auto"
             >
               <span className="btn-label">Get in touch</span>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { captureAttribution, getConsentStatus, setConsentStatus } from "@/lib/attribution";
+import { startAnalytics } from "@/lib/analytics";
 
 const REOPEN_EVENT = "cookie-consent:reopen";
 
@@ -21,7 +22,12 @@ const CookieConsent = () => {
 
   const decide = (status: "accepted" | "declined") => {
     setConsentStatus(status);
-    if (status === "accepted") captureAttribution();
+    if (status === "accepted") {
+      captureAttribution();
+      /* Same gate, same moment: analytics starts only once someone has said
+         yes, and starts immediately rather than waiting for the next visit. */
+      startAnalytics();
+    }
     setVisible(false);
   };
 
@@ -39,8 +45,10 @@ const CookieConsent = () => {
           className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-sm z-[60] rounded-lg border border-border bg-card p-5 shadow-xl"
         >
           <p className="text-sm text-foreground leading-relaxed mb-4">
-            This site stores one small note in your browser — which post or link brought
-            you here — so I know what's actually working. No ad trackers, nothing sold.{" "}
+            This site keeps a note of which post or link brought you here, and measures
+            which parts of the page people actually reach, so I know what's working. No ad
+            trackers, nothing sold, analytics processed in the EU. Decline and none of it
+            loads.{" "}
             <a href="/privacy" className="text-primary underline underline-offset-2">
               Privacy policy
             </a>

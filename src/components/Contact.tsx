@@ -1,9 +1,10 @@
 import { motion, AnimatePresence, Variants, Transition } from "framer-motion";
 import { Mail, Linkedin, Github, Instagram, ArrowUpRight, Check } from "lucide-react";
 import { useForm, SubmitHandler } from "react-hook-form";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { fadeInUp, staggerContainer, smoothTransition } from "../utils/animations";
 import { attributionSource } from "@/lib/attribution";
+import { track } from "@/lib/analytics";
 
 interface IFormInput {
   name: string;
@@ -72,6 +73,24 @@ const Contact = () => {
     return () => clearTimeout(timer);
   }, [isSent]);
 
+  /* form_start fires once per page load on the first field a visitor touches,
+     so an abandoned form is still distinguishable from one never begun. */
+  const startedRef = useRef(false);
+  const touchedRef = useRef<Set<string>>(new Set());
+
+  const onFieldFocus = (field: string) => {
+    if (!startedRef.current) {
+      startedRef.current = true;
+      track("form_start", { first_field: field });
+    }
+    if (!touchedRef.current.has(field)) {
+      touchedRef.current.add(field);
+      track("form_field_first_touch", { field });
+    }
+  };
+
+  const onFieldBlur = (field: string) => track("form_field_last_touch", { field });
+
   const onSubmit: SubmitHandler<IFormInput> = async (data) => {
     const emailDomain = data.email.split("@")[1]?.toLowerCase();
 
@@ -100,10 +119,12 @@ const Contact = () => {
         throw new Error(errorData.error || "Failed to send message");
       }
 
+      track("form_submit", { outcome: "success" });
       setIsSent(true);
       reset();
     } catch (error) {
       console.error("Submission Error:", error);
+      track("form_submit", { outcome: "error" });
       setError("email", {
         type: "manual",
         message: "Something went wrong. Please try again.",
@@ -162,6 +183,9 @@ const Contact = () => {
                 <input
                   id="name"
                   {...register("name", { required: "Name is required." })}
+                  onFocus={() => onFieldFocus("name")}
+                  onBlur={() => onFieldBlur("name")}
+                  autoComplete="name"
                   placeholder="Your Name"
                   className="w-full p-3 bg-background border border-border rounded-lg focus:ring-2 focus:ring-primary"
                 />
@@ -184,6 +208,11 @@ const Contact = () => {
                       message: "Enter a valid email address.",
                     },
                   })}
+                  onFocus={() => onFieldFocus("email")}
+                  onBlur={() => onFieldBlur("email")}
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
                   placeholder="you@example.com"
                   className={`w-full p-3 bg-background border rounded-lg focus:ring-2 ${errors.email
                     ? "border-destructive focus:ring-destructive"
@@ -204,6 +233,8 @@ const Contact = () => {
                   id="message"
                   rows={4}
                   {...register("message", { required: true, minLength: 10 })}
+                  onFocus={() => onFieldFocus("message")}
+                  onBlur={() => onFieldBlur("message")}
                   placeholder="Tell me about your project..."
                   className="w-full p-3 bg-background border border-border rounded-lg focus:ring-2 focus:ring-primary"
                 />

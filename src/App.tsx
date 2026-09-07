@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -10,13 +11,21 @@ import Privacy from "./pages/Privacy";
 import NotFound from "./pages/NotFound";
 import CookieConsent from "@/components/CookieConsent";
 import { captureAttribution } from "@/lib/attribution";
+import { startAnalytics, trackScrollQuartiles } from "@/lib/analytics";
 
 const queryClient = new QueryClient();
 
 /* First touch is recorded once, before anything renders. */
 captureAttribution();
 
-const App = () => (
+/* Returning visitors who already accepted: start without waiting for the
+   banner, which will not show again. Both calls are no-ops without consent. */
+startAnalytics();
+
+const App = () => {
+  useEffect(() => trackScrollQuartiles(), []);
+
+  return (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
@@ -35,8 +44,7 @@ const App = () => (
     </TooltipProvider>
     <SpeedInsights />
   </QueryClientProvider>
-
-
-);
+  );
+};
 
 export default App;

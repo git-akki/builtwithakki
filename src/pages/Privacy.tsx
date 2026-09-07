@@ -11,7 +11,7 @@ const Privacy = () => (
           // privacy.md
         </p>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-3">Privacy Policy</h1>
-        <p className="text-sm text-muted-foreground mb-12">Last updated August 19, 2026</p>
+        <p className="text-sm text-muted-foreground mb-12">Last updated September 8, 2026</p>
 
         <div className="space-y-10 text-muted-foreground leading-relaxed">
           <section>
@@ -31,6 +31,14 @@ const Privacy = () => (
                 decline, none of this is stored.
               </li>
               <li>
+                <span className="font-medium text-foreground">Product analytics.</span> If you
+                accept the cookie prompt, anonymous events are recorded through PostHog (EU
+                region): which sections you reach, which buttons you click, how far you
+                scroll, and whether the contact form is started and finished. No profile is
+                built, no session is recorded, and nothing is captured that you did not
+                deliberately do. If you decline, the script never loads.
+              </li>
+              <li>
                 <span className="font-medium text-foreground">Performance metrics.</span> This
                 site is hosted on Vercel, which uses Speed Insights to measure page load
                 performance. It's cookieless and doesn't collect personal data — aggregate
@@ -42,19 +50,30 @@ const Privacy = () => (
           <section>
             <h2 className="text-lg font-semibold text-foreground mb-3">Who it's shared with</h2>
             <p>
-              Supabase (database), Resend (email delivery), and Vercel (hosting) process data
-              on my behalf to run this site — none of them get to use it for their own
-              purposes. If you click "Schedule a call," you'll leave this site for Cal.com,
+              Supabase (database), Resend (email delivery), Vercel (hosting), and PostHog
+              (product analytics, EU region) process data on my behalf to run this site —
+              none of them get to use it for their own purposes. If you click "Schedule a call," you'll leave this site for Cal.com,
               which has its own privacy policy.
             </p>
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-foreground mb-3">Cookies & local storage</h2>
+            <h2 className="text-lg font-semibold text-foreground mb-3">Cookies & analytics</h2>
             <p>
-              No ad trackers, no analytics pixels, no third-party cookies. The only client-side
-              storage this site uses is the first-touch attribution note above, and it's gated
-              behind the cookie prompt.
+              No ad trackers, no advertising cookies, and nothing sold or shared with
+              advertisers. Two things do run, and both are gated behind the cookie prompt:
+              the first-touch attribution note described above, and product analytics
+              through PostHog.
+            </p>
+            <p className="mt-3">
+              PostHog records which sections of a page get reached, which buttons get
+              clicked, how far people scroll, and whether the contact form gets started and
+              finished. It is configured without person profiles, without session recording,
+              and without blanket click capture, so what is stored is a count of anonymous
+              events and not a recording of you. Data is processed in the EU.
+            </p>
+            <p className="mt-3">
+              If you decline, none of it loads: no script, no requests, no identifiers.
             </p>
             <button
               type="button"

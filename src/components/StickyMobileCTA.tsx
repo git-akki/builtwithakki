@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Calendar } from "lucide-react";
+import { track } from "@/lib/analytics";
 
 const StickyMobileCTA = () => {
     const [pastHero, setPastHero] = useState(false);
@@ -39,6 +40,7 @@ const StickyMobileCTA = () => {
     }, []);
 
     const scrollToBooking = () => {
+        track("cta_click", { source: "sticky-mobile" });
         document.getElementById("book-call")?.scrollIntoView({ behavior: "smooth" });
     };
 

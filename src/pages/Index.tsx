@@ -10,6 +10,7 @@ import BookCall from "@/components/BookCall";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import StickyMobileCTA from "@/components/StickyMobileCTA";
+import SectionSentinel from "@/components/SectionSentinel";
 
 const Index = () => {
   return (
@@ -23,14 +24,22 @@ const Index = () => {
       <Navbar />
       <main id="main-content" className="pt-16">
         <Hero />
+        <SectionSentinel name="social-proof" />
         <SocialProofBar />
 
+        <SectionSentinel name="services" />
         <Services />
+        <SectionSentinel name="case-studies" />
         <CaseStudies />
+        <SectionSentinel name="websites" />
         <WebsiteShowcase />
+        <SectionSentinel name="testimonials" />
         <Testimonials />
+        <SectionSentinel name="about" />
         <About />
+        <SectionSentinel name="book-call" />
         <BookCall />
+        <SectionSentinel name="contact" />
         <Contact />
       </main>
       <StickyMobileCTA />
