@@ -211,7 +211,7 @@ const TiltCard = ({ project }: { project: Project }) => {
 };
 
 const WebsiteShowcase = () => (
-  <section id="websites" className="py-28 border-t border-border">
+  <section id="websites" className="py-24 sm:py-32 border-t border-border">
     <div className="container">
       <motion.div
         initial="hidden"

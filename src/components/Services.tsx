@@ -122,7 +122,7 @@ const ServiceCard = ({ service: s }: { service: Service }) => {
 };
 
 const Services = () => (
-  <section id="services" className="py-28 grid-texture">
+  <section id="services" className="py-24 sm:py-32 grid-texture">
     <div className="container">
       <motion.div
         initial="hidden"

@@ -53,7 +53,7 @@ const CounterStat = ({ stat }: { stat: Stat }) => {
 };
 
 const SocialProofBar = () => (
-  <section className="py-20 border-b border-border">
+  <section className="py-16 sm:py-20 border-b border-border">
     <div className="container">
       <motion.div
         variants={staggerContainer as unknown as Variants}
