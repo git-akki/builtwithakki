@@ -99,10 +99,11 @@
     pointer-events: none;
   }
 
-  /* Size scale — 40 / 48 / 56, an 8px step */
-  .btn-sm { height: 2.5rem;  padding-inline: 1rem;    font-size: 0.8125rem; }
-  .btn-md { height: 3rem;    padding-inline: 1.25rem; font-size: 0.875rem; }
-  .btn-lg { height: 3.5rem;  padding-inline: 2rem;    font-size: 1rem; }
+  /* Size scale: 40 / 48 / 56, an 8px step */
+  .btn { padding-inline: var(--btn-px); }
+  .btn-sm { --btn-px: 1rem;    height: 2.5rem; font-size: 0.8125rem; }
+  .btn-md { --btn-px: 1.25rem; height: 3rem;   font-size: 0.875rem; }
+  .btn-lg { --btn-px: 2rem;    height: 3.5rem; font-size: 1rem; }
 
   /* Small buttons stay visually small but claim a 44px touch target */
   .btn-sm::before {
@@ -137,9 +138,12 @@
   .btn-neutral:hover { filter: brightness(1.15); }
 
   /* ── Hover arrow ──
-     The arrow is absolutely positioned inside the existing right padding,
-     so revealing it animates only opacity and transform — the button's
-     geometry never changes and nothing around it shifts. */
+     The arrow is absolutely positioned, so revealing it animates only
+     opacity and transform: the button's width never changes and nothing
+     around it shifts. Padding grows on both sides rather than just the
+     right, which buys the arrow a lane while keeping the label centred. */
+  .btn-arrow { padding-inline: calc(var(--btn-px) + 0.75rem); }
+
   .btn-arrow > .btn-arrow-icon {
     position: absolute;
     right: 0.5rem;
@@ -151,7 +155,7 @@
     pointer-events: none;
   }
   /* The label is wrapped in .btn-label because a bare text node cannot be
-     transformed — without the wrapper only the leading icon would slide. */
+     transformed. Without the wrapper only the leading icon would slide. */
   .btn-label {
     display: inline-flex;
     align-items: center;
@@ -165,7 +169,7 @@
   }
   .btn-arrow:hover > .btn-label,
   .btn-arrow:focus-visible > .btn-label {
-    transform: translateX(-5px);
+    transform: translateX(-4px);
   }
 }
 
