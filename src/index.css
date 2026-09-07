@@ -69,6 +69,106 @@
   }
 }
 
+@layer components {
+  /* ── Button system ──────────────────────────────────────────────
+     One height scale for every CTA on the site. Height is fixed rather
+     than derived from padding, and every button carries a 1px border
+     (transparent on solid variants) so an outline button is never 2px
+     taller than the solid one sitting next to it. */
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease,
+      color 0.2s ease, filter 0.2s ease;
+  }
+
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  /* Size scale — 40 / 48 / 56, an 8px step */
+  .btn-sm { height: 2.5rem;  padding-inline: 1rem;    font-size: 0.75rem; }
+  .btn-md { height: 3rem;    padding-inline: 1.25rem; font-size: 0.875rem; }
+  .btn-lg { height: 3.5rem;  padding-inline: 2rem;    font-size: 1rem; }
+
+  /* Small buttons stay visually small but claim a 44px touch target */
+  .btn-sm::before {
+    content: "";
+    position: absolute;
+    inset: -2px 0;
+    min-height: 44px;
+  }
+
+  /* Variants */
+  .btn-solid {
+    background-color: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+  }
+  .btn-solid:hover { filter: brightness(1.08); }
+
+  .btn-outline {
+    background-color: transparent;
+    border-color: hsl(var(--border));
+    color: hsl(var(--muted-foreground));
+  }
+  .btn-outline:hover {
+    background-color: hsl(var(--card));
+    border-color: hsl(var(--primary));
+    color: hsl(var(--foreground));
+  }
+
+  .btn-neutral {
+    background-color: hsl(var(--foreground));
+    color: hsl(var(--background));
+  }
+  .btn-neutral:hover { filter: brightness(1.15); }
+
+  /* ── Hover arrow ──
+     The arrow is absolutely positioned inside the existing right padding,
+     so revealing it animates only opacity and transform — the button's
+     geometry never changes and nothing around it shifts. */
+  .btn-arrow > .btn-arrow-icon {
+    position: absolute;
+    right: 0.5rem;
+    top: 50%;
+    display: inline-flex;
+    opacity: 0;
+    transform: translate(-4px, -50%);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    pointer-events: none;
+  }
+  /* The label is wrapped in .btn-label because a bare text node cannot be
+     transformed — without the wrapper only the leading icon would slide. */
+  .btn-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: transform 0.2s ease;
+  }
+  .btn-arrow:hover > .btn-arrow-icon,
+  .btn-arrow:focus-visible > .btn-arrow-icon {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+  .btn-arrow:hover > .btn-label,
+  .btn-arrow:focus-visible > .btn-label {
+    transform: translateX(-5px);
+  }
+}
+
 @layer utilities {
   .text-balance { text-wrap: balance; }
 
