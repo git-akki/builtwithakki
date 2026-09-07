@@ -82,18 +82,23 @@ const BookCall = () => {
                 data-cal-namespace={CAL_LINK ? CAL_NAMESPACE : undefined}
                 data-cal-link={CAL_LINK ? calEventPath : undefined}
                 data-cal-config={CAL_LINK ? JSON.stringify(calConfig) : undefined}
-                className="btn-premium group inline-flex items-center justify-center gap-2 px-8 py-4 bg-primary text-primary-foreground font-semibold rounded-md"
+                className="btn-premium btn btn-lg btn-solid btn-arrow font-semibold w-full sm:w-auto"
               >
-                Schedule a Call
-                <ArrowUpRight className="w-5 h-5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <span className="btn-label">Schedule a Call</span>
+                <span className="btn-arrow-icon" aria-hidden="true">
+                  <ArrowUpRight className="w-5 h-5" />
+                </span>
               </motion.button>
 
               <motion.a
                 variants={fadeInUp as unknown as Variants}
                 href="mailto:work.17akki.akash@gmail.com"
-                className="inline-flex items-center justify-center gap-2 px-8 py-4 border border-border text-foreground font-medium rounded-md transition-colors duration-300 hover:bg-card hover:border-primary"
+                className="btn btn-lg btn-outline btn-arrow w-full sm:w-auto"
               >
-                Or Email Me
+                <span className="btn-label">Or Email Me</span>
+                <span className="btn-arrow-icon" aria-hidden="true">
+                  <ArrowUpRight className="w-5 h-5" />
+                </span>
               </motion.a>
             </motion.div>
 

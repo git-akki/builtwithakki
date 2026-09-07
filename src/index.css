@@ -100,7 +100,7 @@
   }
 
   /* Size scale — 40 / 48 / 56, an 8px step */
-  .btn-sm { height: 2.5rem;  padding-inline: 1rem;    font-size: 0.75rem; }
+  .btn-sm { height: 2.5rem;  padding-inline: 1rem;    font-size: 0.8125rem; }
   .btn-md { height: 3rem;    padding-inline: 1.25rem; font-size: 0.875rem; }
   .btn-lg { height: 3.5rem;  padding-inline: 2rem;    font-size: 1rem; }
 

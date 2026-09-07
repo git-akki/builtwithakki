@@ -49,14 +49,14 @@ const CookieConsent = () => {
             <button
               type="button"
               onClick={() => decide("accepted")}
-              className="btn-premium flex-1 px-4 py-2 bg-primary text-primary-foreground text-sm font-medium rounded-md"
+              className="btn-premium btn btn-sm btn-solid flex-1"
             >
               Accept
             </button>
             <button
               type="button"
               onClick={() => decide("declined")}
-              className="flex-1 px-4 py-2 border border-border text-sm font-medium rounded-md hover:bg-muted transition-colors"
+              className="btn btn-sm btn-outline flex-1"
             >
               Decline
             </button>

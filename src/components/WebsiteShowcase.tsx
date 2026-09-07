@@ -179,9 +179,9 @@ const TiltCard = ({ project }: { project: Project }) => {
             href={project.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-foreground text-background text-xs font-medium rounded-lg hover:opacity-90 transition-opacity"
+            className="btn btn-sm btn-neutral"
           >
-            Visit site <ExternalLink className="w-3 h-3" />
+            Visit site <ExternalLink className="w-3 h-3" aria-hidden="true" />
           </a>
         </motion.div>
       </div>

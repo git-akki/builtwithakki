@@ -213,7 +213,7 @@ const Contact = () => {
               <button
                 type="submit"
                 disabled={isSubmitting || isSent}
-                className="btn-premium relative w-full px-6 py-3 bg-primary text-primary-foreground rounded-lg flex items-center justify-center gap-2 overflow-hidden disabled:opacity-80"
+                className="btn-premium btn btn-md btn-solid w-full overflow-hidden disabled:opacity-80"
               >
                 {isSubmitting && (
                   <div className="absolute inset-x-0 bottom-0 h-1 bg-primary-foreground/20">

@@ -25,7 +25,7 @@ const Navbar = () => {
               initial="hidden"
               animate="visible"
               href="/#book-call"
-              className="btn-premium px-4 py-2 bg-primary text-primary-foreground text-sm font-medium rounded-lg"
+              className="btn-premium btn btn-sm btn-solid"
             >
               Book a Call
             </motion.a>
