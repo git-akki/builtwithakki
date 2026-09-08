@@ -113,6 +113,22 @@
     min-height: 44px;
   }
 
+  /* A 44px target centred on an element that is visually smaller, in both
+     axes. .btn-sm::before only grows vertically, which is right for a wide
+     button and wrong for a square icon. */
+  .tap-target {
+    position: relative;
+  }
+  .tap-target::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 44px;
+    height: 44px;
+    transform: translate(-50%, -50%);
+  }
+
   /* Variants */
   .btn-solid {
     background-color: hsl(var(--primary));

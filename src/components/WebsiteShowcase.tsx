@@ -141,7 +141,7 @@ const TiltCard = ({ project }: { project: Project }) => {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Open ${project.title} in a new tab`}
-          className="p-1 rounded hover:bg-background/60 transition-colors text-muted-foreground hover:text-foreground"
+          className="tap-target p-1 rounded hover:bg-background/60 transition-colors text-muted-foreground hover:text-foreground"
           onClick={(e) => e.stopPropagation()}
         >
           <ExternalLink className="w-3 h-3" aria-hidden="true" />
@@ -169,10 +169,19 @@ const TiltCard = ({ project }: { project: Project }) => {
           </div>
         )}
 
-        {/* Hover overlay with visit link */}
+        {/* Hover overlay with visit link.
+            pointer-events has to track the hover state, not just opacity. A
+            touch device never fires onMouseEnter, so this overlay sits at
+            opacity 0 forever, and an opacity-0 element still takes taps: the
+            centre of every screenshot was an invisible link to an external
+            site. Untabbable too, via inert, so the hidden link is not a
+            keyboard trap between the cards. Touch users reach the same URL
+            through the visible icon in the browser chrome above. */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: hovered ? 1 : 0 }}
+          inert={hovered ? undefined : ""}
+          style={{ pointerEvents: hovered ? "auto" : "none" }}
           className="absolute inset-0 bg-background/70 backdrop-blur-sm flex items-center justify-center"
         >
           <a
