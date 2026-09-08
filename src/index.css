@@ -205,6 +205,14 @@
     box-shadow: 0 0 0 3px hsl(var(--primary) / 0.15);
   }
 
+  /* Film-grain overlay, generated in place.
+     This replaced four references to https://grainy-gradients.vercel.app/noise.svg,
+     a third-party demo URL that now 404s: the texture never rendered and every
+     page load made four failed cross-origin requests for it. */
+  .noise-overlay {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
   /* Premium elevation — theme-aware layered shadows.
      Hover lift uses the `translate` property (not `transform`) so it never
      fights framer-motion's inline transform during entrance animations. */
