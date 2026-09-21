@@ -25,6 +25,7 @@ import {
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Contact from "@/components/Contact";
+import FloatingWhatsAppCTA from "@/components/FloatingWhatsAppCTA";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { fadeInUp, staggerContainer } from "@/utils/animations";
@@ -1531,6 +1532,7 @@ const AiAutomationLanding = () => {
           <BookMeeting />
           <Contact />
         </main>
+        <FloatingWhatsAppCTA />
         <Footer />
       </div>
     </ThemeWrapper>

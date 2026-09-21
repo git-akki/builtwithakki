@@ -10,6 +10,7 @@ import BookCall from "@/components/BookCall";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import StickyMobileCTA from "@/components/StickyMobileCTA";
+import FloatingWhatsAppCTA from "@/components/FloatingWhatsAppCTA";
 import SectionSentinel from "@/components/SectionSentinel";
 
 const Index = () => {
@@ -43,6 +44,7 @@ const Index = () => {
         <Contact />
       </main>
       <StickyMobileCTA />
+      <FloatingWhatsAppCTA />
       <Footer />
     </div>
   );
