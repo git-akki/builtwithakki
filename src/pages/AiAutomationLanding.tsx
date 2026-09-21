@@ -1383,9 +1383,9 @@ const CTA = () => (
 const BookMeeting = () => {
   const handleBookingClick = () => {
     window.open(
-      "https://calendar.app.google/mS1urwHfqaaBTso3A",
-      "GoogleCalendar",
-      "width=600,height=700,resizable=yes,scrollbars=yes"
+      "https://cal.com/akash-yadav-xfz9ms/automation-audit",
+      "CalCom",
+      "width=700,height=800,resizable=yes,scrollbars=yes"
     );
   };
 

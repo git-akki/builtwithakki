@@ -7,14 +7,15 @@ import { loadCalEmbed } from "@/lib/calEmbed";
 import { track } from "@/lib/analytics";
 
 /* Cal.com carries UTMs through to the booking webhook, so a booked call can be
-   traced back to the reel that produced it. Falls back to the Google Calendar
-   link when VITE_CAL_LINK is not set, so booking never breaks. */
-const CAL_LINK = import.meta.env.VITE_CAL_LINK as string | undefined;
-const GOOGLE_CALENDAR_LINK = "https://calendar.app.google/mS1urwHfqaaBTso3A";
+   traced back to the reel that produced it. Defaults to live Cal.com schedule. */
+const CAL_LINK =
+  (import.meta.env.VITE_CAL_LINK as string | undefined) ||
+  "https://cal.com/akash-yadav-xfz9ms/automation-audit";
+const CAL_FALLBACK_LINK = "https://cal.com/akash-yadav-xfz9ms/automation-audit";
 const CAL_NAMESPACE = "book-call";
 
-/* "https://cal.com/akash/30min" -> "akash/30min" */
-const calEventPath = CAL_LINK ? new URL(CAL_LINK).pathname.replace(/^\//, "") : "";
+/* "https://cal.com/akash-yadav-xfz9ms/automation-audit" -> "akash-yadav-xfz9ms/automation-audit" */
+const calEventPath = CAL_LINK ? new URL(CAL_LINK).pathname.replace(/^\//, "") : "akash-yadav-xfz9ms/automation-audit";
 
 const BookCall = () => {
   useEffect(() => {
@@ -32,16 +33,14 @@ const BookCall = () => {
     });
   }, []);
 
-  const openGoogleCalendarFallback = () => {
-    window.open(GOOGLE_CALENDAR_LINK, "_blank", "noopener,noreferrer");
+  const openCalFallback = () => {
+    window.open(CAL_LINK || CAL_FALLBACK_LINK, "_blank", "noopener,noreferrer");
   };
 
   /* Fires on the button itself rather than from the embed, because the Cal
      popup is opened by embed.js's own listener via data-cal-link and there is
-     no React handler on that path. Doing it here also means the event still
-     records when VITE_CAL_LINK is unset and the button falls through to
-     Google Calendar. */
-  const trackBookingIntent = () => track("calcom_open", { path: CAL_LINK ? "cal" : "google-fallback" });
+     no React handler on that path. */
+  const trackBookingIntent = () => track("calcom_open", { path: "cal" });
 
   /* Same UTM/source data withAttribution() used to append to the outbound
      link — now passed as embed config so the popup's booking URL carries it. */
@@ -86,16 +85,17 @@ const BookCall = () => {
             </motion.p>
 
             <motion.div variants={staggerContainer as unknown as Variants} className="flex flex-col sm:flex-row gap-4">
-              {/* CAL_LINK set: opens the Cal.com booking modal in place (via
-                  data-cal-link — embed.js attaches the click listener once
-                  loadCalEmbed() has run). Otherwise falls back to a new-tab
-                  Google Calendar link so booking never breaks. */}
+              {/* Opens the Cal.com booking modal in place via data-cal-link.
+                  If the embed script is blocked, falls back to a clean new-tab Cal.com link. */}
               <motion.button
                 variants={fadeInUp as unknown as Variants}
-                onClick={CAL_LINK ? trackBookingIntent : () => { trackBookingIntent(); openGoogleCalendarFallback(); }}
-                data-cal-namespace={CAL_LINK ? CAL_NAMESPACE : undefined}
-                data-cal-link={CAL_LINK ? calEventPath : undefined}
-                data-cal-config={CAL_LINK ? JSON.stringify(calConfig) : undefined}
+                onClick={() => {
+                  trackBookingIntent();
+                  if (!window.Cal) openCalFallback();
+                }}
+                data-cal-namespace={CAL_NAMESPACE}
+                data-cal-link={calEventPath}
+                data-cal-config={JSON.stringify(calConfig)}
                 className="btn-premium btn btn-lg btn-solid btn-arrow font-semibold w-full sm:w-auto"
               >
                 <span className="btn-label">Schedule a Call</span>
