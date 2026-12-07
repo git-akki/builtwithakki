@@ -1,36 +1,29 @@
-# Handoff: 2026-10-28
+# Handoff: 2026-12-07
 
 ## 1. Goal
-Move buildwithakash.in (the Instagram bio link) from Vercel to Cloudflare, under the Cloudflare account "Akashy8889@gmail.com's Account", with leads stored in Cloudflare D1 (Supabase free tier pauses) and a new free ops audit form on the homepage.
+buildwithakash.in (the Instagram bio link) moves from Vercel to Cloudflare, and becomes the home of every reel freebie: Instagram reels end "Comment KEYWORD", the DM links to buildwithakash.in/free/<keyword>, and each guide ends with the free ops audit form.
 
 ## 2. Current state
-- **Built, tested and running on the test URL:** https://builtwithakki.akashyadav.workers.dev (Worker `builtwithakki`, version 4670662a). Both forms passed end to end in a real browser: rows 1 (audit) and 2 (contact) in D1 are QA rows from 2026-10-28.
-- **Not live yet.** buildwithakash.in still serves the Aug 19 Vercel build (origin/main f87fa07). Cutover is blocked: attaching the domain to the Worker fails with Cloudflare error 100117 (existing DNS records), and neither token in `~/Work/Personal/.env` has DNS read or edit permission.
-- **The live contact form is already broken**: the Supabase project host (`mpuykqlqwqwndrhvycma`) no longer resolves in DNS (paused or deleted). Old leads could not be exported.
-- **Email:** the Resend account belongs to akashy8889@gmail.com and the sender is the test address `onboarding@resend.dev`, which can only mail that account's own inbox. Notifications now go to akashy8889@gmail.com (test send delivered). The audit confirmation email to the visitor is off until a sending domain is verified (secret `CONFIRMATION_FROM`).
-- Tests: `npm test` 20/20 pass (Node, fakes for D1/Turnstile/Resend). `tsc -p worker/tsconfig.json` clean. App type check has one pre-existing error (`inert` in WebsiteShowcase.tsx).
-- Nothing committed or pushed (on purpose: no push keeps the Vercel rollback intact). Branch `fix/ig-landing-trust-fixes` = main + working tree.
+- Committed locally on branch `fix/ig-landing-trust-fixes`, NOT pushed: `26d45d0` (Cloudflare Worker + D1 + audit form, the 2026-10-28 work) and `efb555f` (/free guides).
+- /free and /free/:slug built: 37 guides, one per batch-01 reel keyword (content/inbox/batch-01-founder-reels/topics.md). Keyword lookup is case-insensitive (/free/SPAM works). Unknown slug shows the 404 page.
+- Checked locally on a production build (vite preview): index lists 37 guides, guide pages render steps, copy buttons, sources and the audit form (lead source `guide-<slug>`); no horizontal overflow at 390 px.
+- `npm test` 25/25 (20 worker + 5 content). App type check: only the old `inert` error in WebsiteShowcase.tsx. Lint clean on changed files. `vite build` passes; guide pages are lazy chunks.
+- NOT deployed: wrangler login expired on 2026-12-07 and both tokens in `~/Work/Personal/.env` (CLOUDFLARE_API_TOKEN, CF_TOKEN) fail Workers auth (code 10000). The test URL https://builtwithakki.akashyadav.workers.dev still serves the 2026-10-28 build.
+- Live buildwithakash.in is still the Aug 19 Vercel build (x-vercel-id header seen 2026-12-07). Its contact form is broken (dead Supabase).
 
 ## 3. Active files
-- `wrangler.jsonc`: Worker config. account_id pinned to Akashy8889's account, assets from dist/, run_worker_first true (needed for the www to apex redirect), D1 binding DB, TO_EMAIL var.
-- `worker/index.ts`: router, www 301 to apex, honeypot, Turnstile check, field validation.
-- `worker/contact.ts`, `worker/audit.ts`: per-form field rules and D1 insert. Audit sends the confirmation (max one per address per day) only when CONFIRMATION_FROM is set.
-- `worker/email.ts`: escapeHtml, Resend REST call, sends after the response (a failed send is logged, visitor still sees success).
-- `worker/worker.test.ts`: 20 tests.
-- `migrations/0001_leads.sql`: leads table (applied to remote D1 `builtwithakki-leads`, id 2872af7f-9d31-4985-98e1-7c6545eed25e).
-- `src/components/AuditForm.tsx` (new, on homepage before Book a Call), `src/components/Turnstile.tsx` (new), `src/components/Contact.tsx` (sends turnstileToken).
-- `src/pages/Privacy.tsx`: names Cloudflare (hosting, D1, Turnstile), audit form, confirmation email.
-- `scripts/check-env.mjs` + `npm run deploy` (check env, test, build, wrangler deploy).
-- `.migration/` (git-excluded, chmod 600): `vercel.production.env` (pulled secrets), `turnstile.json` (widget sitekey + secret). Delete after cutover.
-- `.env.production.local` (gitignored): VITE_TURNSTILE_SITE_KEY.
-- Eng review: `~/.gstack/projects/git-akki-builtwithakki/fix-ig-landing-trust-fixes-eng-review-20261028-123057.md`.
+- `src/content/freebies/types.ts`: Guide type (plain strings, no markdown).
+- `src/content/freebies/fixes-1.ts`, `fixes-2.ts`, `stories.ts`, `changes-and-takes.ts`: the 37 guides. Sources and checked dates per guide.
+- `src/content/freebies/index.ts`: GUIDES list, category labels, findGuide().
+- `src/content/freebies/freebies.test.ts`: every reel keyword has a guide; unique slugs; https sources; no em dashes; no client names.
+- `src/pages/FreeIndex.tsx`, `src/pages/FreeGuide.tsx`: the two pages.
+- `src/components/AuditForm.tsx`: new optional props source / heading / intro.
+- `src/App.tsx`: lazy routes /free and /free/:slug. `src/components/Footer.tsx`: "Free guides" link.
+- `wrangler.jsonc`, `worker/*`: unchanged since 26d45d0.
 
 ## 4. Changes made
-- Deleted: `api/contact.js`, `api/route.js`, `vercel.json`, `src/components/route.ts`, `src/lib/supabase.ts`, `.github/workflows/deploy.yml` (Vercel deploy job). Removed packages `@vercel/speed-insights`, `@supabase/supabase-js`, `resend`; added dev `wrangler`, `vitest`, `@cloudflare/workers-types`.
-- Removed SpeedInsights from `src/App.tsx`. `.env.example` rewritten for Cloudflare.
-- Cloudflare (account 774ef1af): created D1 `builtwithakki-leads`, Turnstile widget "buildwithakash.in forms" (domains: apex, www, workers.dev, localhost), Worker `builtwithakki` with secrets RESEND_API_KEY, FROM_EMAIL, TURNSTILE_SECRET_KEY.
-- Vercel: `vercel link` created `.vercel/` (gitignored); env pulled, nothing changed in Vercel.
-- No commits.
+- `26d45d0` Move hosting to Cloudflare Workers + D1, add ops audit form (committed the uncommitted 2026-10-28 work).
+- `efb555f` Add /free guides: one page per reel keyword.
 
 ## 5. Failed attempts
 - First audit read "$0" on the case card as a second overnight cost. It was the count-up animation caught before it scrolled into view. Always read the component before calling something a contradiction.
@@ -41,12 +34,15 @@ Move buildwithakash.in (the Instagram bio link) from Vercel to Cloudflare, under
 - 2026-10-28: Headless gstack browse cannot pass Turnstile (no token issued). Use a real Chrome session for form QA.
 - 2026-10-28: `@cloudflare/vitest-pool-workers` was the approved test runner, but its API changed across versions (SELF/env moved to cloudflare:workers). Tests run in plain vitest with fakes instead; live provider behavior was checked on workers.dev.
 - 2026-10-28: `npm install wrangler@4` with `@cloudflare/workers-types@4` hits ERESOLVE; wrangler 4.154 wants workers-types ^5.
+- 2026-12-07: `wrangler deploy` with CLOUDFLARE_API_TOKEN and CF_TOKEN from ~/Work/Personal/.env: "Authentication error [code: 10000]", then "Too many authentication failures [code: 10502]". Do not retry those tokens; run `npx wrangler login` interactively instead.
+- 2026-12-07: gstack headless browser cannot read Instagram (logged out); not related to this repo.
 
 ## 6. Next steps
-1. Cutover (Akash, Cloudflare dashboard, ~5 min): DNS for buildwithakash.in: screenshot or export the current records for `@` and `www` first, then delete those two records. Then Workers & Pages, `builtwithakki`, Settings, Domains & Routes, add custom domains `buildwithakash.in` and `www.buildwithakash.in` (menu path unverified). Or create a token with Zone DNS Edit + Workers Routes Edit for this zone and ask Claude to do it.
-2. After cutover, check: `https://buildwithakash.in/?utm_source=instagram&utm_medium=bio&utm_campaign=profile` returns 200, `https://www.buildwithakash.in/ai?x=1` returns 301 to the apex with `?x=1`, submit both forms once from a real browser.
-3. Resend: verify buildwithakash.in at resend.com/domains (needs the DNS records it shows), set secret FROM_EMAIL to e.g. hello@buildwithakash.in, set CONFIRMATION_FROM to the same, set TO_EMAIL back to work.17akki.akash@gmail.com in wrangler.jsonc, `npm run deploy`.
-4. Delete the 2 QA rows: `npx wrangler d1 execute builtwithakki-leads --remote --command "DELETE FROM leads WHERE email LIKE 'work.17akki.akash+qa@%'"`.
-5. Review the diff, then commit (nothing committed yet). Pushing main to GitHub may trigger a Vercel deploy if Git integration is on; after cutover that no longer matters.
-6. After a week on Cloudflare: delete the Vercel project, delete `.migration/`.
-7. Optional: restore Supabase in its dashboard and export old leads (`.migration/` notes the URL).
+1. Akash, in Terminal: `cd ~/Work/Personal/builtwithakki`, `npx wrangler login`, `npm run deploy`. Then open https://builtwithakki.akashyadav.workers.dev/free/spam and check it.
+2. Cutover (Cloudflare dashboard, about 5 min, menu path unverified): note the current DNS records for `@` and `www` of buildwithakash.in, delete those two, then Workers & Pages, builtwithakki, Settings, Domains & Routes, add custom domains `buildwithakash.in` and `www.buildwithakash.in`. Then set REDIRECT_WWW to "true" in wrangler.jsonc and `npm run deploy`.
+3. After cutover, check these return 200 signed out: https://buildwithakash.in/free , https://buildwithakash.in/free/spam . Submit the audit form once from a guide page and confirm the D1 row has source ending in guide-spam.
+4. Resend: verify buildwithakash.in at resend.com/domains, set FROM_EMAIL and CONFIRMATION_FROM, set TO_EMAIL back to work.17akki.akash@gmail.com, `npm run deploy`.
+5. Delete QA rows: `npx wrangler d1 execute builtwithakki-leads --remote --command "DELETE FROM leads WHERE email LIKE 'work.17akki.akash+qa@%'"`.
+6. Push the branch / merge to main only after cutover (main may still auto-deploy to Vercel).
+7. Before each reel posts: re-check that guide's "Check before filming" items; if a fact changed, edit the guide and redeploy. Keep slugs in sync with topics.md (the content test enforces it).
+8. After a week on Cloudflare: delete the Vercel project and `.migration/`.
