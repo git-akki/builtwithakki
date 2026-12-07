@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -7,6 +7,9 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import AiAutomationLanding from "./pages/AiAutomationLanding";
 import Privacy from "./pages/Privacy";
+/* Guide pages carry all guide content: loaded only when someone opens /free. */
+const FreeIndex = lazy(() => import("./pages/FreeIndex"));
+const FreeGuide = lazy(() => import("./pages/FreeGuide"));
 import NotFound from "./pages/NotFound";
 import CookieConsent from "@/components/CookieConsent";
 import { captureAttribution } from "@/lib/attribution";
@@ -36,6 +39,9 @@ const App = () => {
           <Route path="/ai-automation" element={<AiAutomationLanding />} />
           <Route path="/ai" element={<AiAutomationLanding />} />
           <Route path="/privacy" element={<Privacy />} />
+          {/* Reel keyword guides: the IG DM links to /free/<keyword>. */}
+          <Route path="/free" element={<Suspense fallback={null}><FreeIndex /></Suspense>} />
+          <Route path="/free/:slug" element={<Suspense fallback={null}><FreeGuide /></Suspense>} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

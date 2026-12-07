@@ -23,6 +23,7 @@ const Footer = () => {
             <a href="/#about" className="hover:text-foreground transition-colors">About</a>
             <a href="/#book-call" className="hover:text-foreground transition-colors">Book Call</a>
             <a href="/#contact" className="hover:text-foreground transition-colors">Contact</a>
+            <a href="/free" className="hover:text-foreground transition-colors">Free guides</a>
             <a href="/privacy" className="hover:text-foreground transition-colors">Privacy</a>
             <button
               type="button"

@@ -24,7 +24,18 @@ const HOURS_OPTIONS = ["Under 2", "2-5", "5-10", "10-20", "20+"];
 const inputClass =
   "w-full p-3 bg-background border border-border rounded-lg focus:ring-2 focus:ring-primary";
 
-const AuditForm = () => {
+interface AuditFormProps {
+  /* Lead source tag stored with the request, e.g. "guide-spam". */
+  source?: string;
+  heading?: string;
+  intro?: string;
+}
+
+const AuditForm = ({
+  source = "ig-audit",
+  heading = "Where is your week going?",
+  intro = "Answer three questions. We send you a short audit within 48 hours with what we would automate first.",
+}: AuditFormProps) => {
   const {
     register,
     handleSubmit,
@@ -42,19 +53,19 @@ const AuditForm = () => {
       const response = await fetch("/api/audit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, source: attributionSource("ig-audit"), turnstileToken }),
+        body: JSON.stringify({ ...data, source: attributionSource(source), turnstileToken }),
       });
       setTurnstileReset((n) => n + 1);
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
         throw new Error(errorData.error || "Failed to send");
       }
-      track("audit_submit", { outcome: "success" });
+      track("audit_submit", { outcome: "success", source });
       setIsSent(true);
       reset();
     } catch (error) {
       console.error("Audit submission error:", error);
-      track("audit_submit", { outcome: "error" });
+      track("audit_submit", { outcome: "error", source });
       setSubmitError("Something went wrong. Please try again, or DM AUDIT on Instagram.");
     }
   };
@@ -74,11 +85,8 @@ const AuditForm = () => {
               <ClipboardCheck className="w-4 h-4 text-primary" />
               <span className="text-sm font-medium text-primary">Free ops audit</span>
             </div>
-            <h2 className="text-3xl sm:text-4xl font-bold mb-4">Where is your week going?</h2>
-            <p className="text-lg text-muted-foreground mb-6">
-              Answer three questions. We send you a short audit within 48 hours with what we
-              would automate first.
-            </p>
+            <h2 className="text-3xl sm:text-4xl font-bold mb-4">{heading}</h2>
+            <p className="text-lg text-muted-foreground mb-6">{intro}</p>
             <ul className="space-y-2 text-muted-foreground">
               <li>The audit is free.</li>
               <li>You pay only if you want us to build it.</li>
