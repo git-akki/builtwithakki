@@ -14,6 +14,7 @@ const sites = [
   { slug: "agency",         url: "https://hair-mastery.com/agency" },
   { slug: "sendpookie",     url: "https://sendpookie.com" },
   { slug: "modom-grooming", url: "https://modomgrooming.com" },
+  { slug: "dalialane-yoga", url: "https://dalialane.yoga" },
 ];
 
 const browser = await puppeteer.launch({

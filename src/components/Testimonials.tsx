@@ -4,7 +4,7 @@ import { fadeInUp, staggerContainer } from "../utils/animations";
 
 const testimonials = [
   {
-    name: "Pablo Keumin",
+    name: "Pablo Kuemin",
     role: "Founder, Hair Mastery (E-learning)",
     content:
       "Students find it easier to discover courses, and we get compliments on the experience every week.",

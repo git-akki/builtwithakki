@@ -70,6 +70,10 @@ const useCounter = (target: number, duration = 1400, start = false) => {
   const [count, setCount] = useState(0);
   useEffect(() => {
     if (!start) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setCount(target);
+      return;
+    }
     let startTime: number | null = null;
     const step = (ts: number) => {
       if (!startTime) startTime = ts;
@@ -220,7 +224,7 @@ const CaseStudyCard = ({ study, index }: { study: (typeof caseStudies)[number]; 
         <div ref={statRef} className="lg:pt-1">
           <div className="text-6xl sm:text-7xl font-bold text-primary tabular-nums tracking-tight leading-none">
             {study.hero.prefix}
-            {inView ? count : 0}
+            {inView ? count : study.hero.numeric}
             {study.hero.suffix}
           </div>
           <div className="text-sm text-muted-foreground mt-2">{study.hero.label}</div>

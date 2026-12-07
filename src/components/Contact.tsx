@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { fadeInUp, staggerContainer, smoothTransition } from "../utils/animations";
 import { attributionSource } from "@/lib/attribution";
 import { track } from "@/lib/analytics";
+import Turnstile from "@/components/Turnstile";
 
 interface IFormInput {
   name: string;
@@ -65,6 +66,8 @@ const Contact = () => {
   } = useForm<IFormInput>();
 
   const [isSent, setIsSent] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState<string>();
+  const [turnstileReset, setTurnstileReset] = useState(0);
 
   /* Reset success state after 5 seconds */
   useEffect(() => {
@@ -110,8 +113,10 @@ const Contact = () => {
         body: JSON.stringify({
           ...data,
           source: attributionSource("portfolio-form"),
+          turnstileToken,
         }),
       });
+      setTurnstileReset((n) => n + 1);
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
@@ -239,6 +244,8 @@ const Contact = () => {
                   className="w-full p-3 bg-background border border-border rounded-lg focus:ring-2 focus:ring-primary"
                 />
               </div>
+
+              <Turnstile onToken={setTurnstileToken} resetKey={turnstileReset} />
 
               {/* BUTTON */}
               <button

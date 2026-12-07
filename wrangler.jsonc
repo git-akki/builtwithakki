@@ -1,0 +1,41 @@
+{
+  // One Worker serves the built site (dist/) and the two form endpoints.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "builtwithakki",
+  "main": "worker/index.ts",
+  // Pinned so a deploy can only ever land in Akashy8889@gmail.com's Account.
+  "account_id": "774ef1aff85a0f549e18d729866ed821",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  // Same pattern as sendpookie: the apex and www DNS records pointing at Vercel must be
+  // deleted in the dashboard first, a custom domain cannot sit next to existing records.
+  "routes": [
+    { "pattern": "www.buildwithakash.in", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // Every request runs the Worker first so www can be redirected to the apex.
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "builtwithakki-leads",
+      "database_id": "2872af7f-9d31-4985-98e1-7c6545eed25e",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    // The Resend account's own address: with the resend.dev test sender this is the
+    // only inbox Resend will deliver to. Switch to work.17akki.akash@gmail.com once
+    // buildwithakash.in is a verified sending domain in Resend (and FROM_EMAIL uses it).
+    "TO_EMAIL": "akashy8889@gmail.com",
+    "REDIRECT_WWW": "false"
+  },
+  // Secrets (wrangler secret put): RESEND_API_KEY, TURNSTILE_SECRET_KEY, FROM_EMAIL.
+  // Optional secret CONFIRMATION_FROM: a sender on a Resend-verified domain; without
+  // it the audit confirmation email is skipped (resend.dev can only mail the owner).
+  "observability": { "enabled": true }
+}

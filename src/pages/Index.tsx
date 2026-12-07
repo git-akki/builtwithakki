@@ -7,10 +7,10 @@ import Testimonials from "@/components/Testimonials";
 import WebsiteShowcase from "@/components/WebsiteShowcase";
 import About from "@/components/About";
 import BookCall from "@/components/BookCall";
+import AuditForm from "@/components/AuditForm";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import StickyMobileCTA from "@/components/StickyMobileCTA";
-import FloatingWhatsAppCTA from "@/components/FloatingWhatsAppCTA";
 import SectionSentinel from "@/components/SectionSentinel";
 
 const Index = () => {
@@ -38,13 +38,14 @@ const Index = () => {
         <Testimonials />
         <SectionSentinel name="about" />
         <About />
+        <SectionSentinel name="audit" />
+        <AuditForm />
         <SectionSentinel name="book-call" />
         <BookCall />
         <SectionSentinel name="contact" />
         <Contact />
       </main>
       <StickyMobileCTA />
-      <FloatingWhatsAppCTA />
       <Footer />
     </div>
   );

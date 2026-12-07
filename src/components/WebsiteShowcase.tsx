@@ -21,8 +21,8 @@ const projects: Project[] = [
     displayUrl: "vantalo.in",
     screenshot: "/screenshots/vantalo.jpg",
     type: "Agency Portfolio",
-    stack: ["React", "Tailwind", "Framer Motion"],
-    outcome: "Conversion-focused agency site, generating inbound leads",
+    stack: ["Next.js", "Tailwind", "Framer Motion"],
+    outcome: "Agency portfolio site with an online booking pop-up",
     accentColor: "#8B5CF6",
   },
   {
@@ -84,6 +84,16 @@ const projects: Project[] = [
     stack: ["WooCommerce", "WordPress"],
     outcome: "Migrated off Shopify — running cost cut from $60/mo to $5/mo, same functionality and data",
     accentColor: "#06B6D4",
+  },
+  {
+    title: "Dalia Lane Yoga",
+    url: "https://dalialane.yoga",
+    displayUrl: "dalialane.yoga",
+    screenshot: "/screenshots/dalialane-yoga.jpg",
+    type: "Wellness / Email Capture",
+    stack: ["Astro", "Tailwind", "Cloudflare"],
+    outcome: "Turns visitors who scan a QR code after a class into an email list she owns, CHF 0/month to run",
+    accentColor: "#4B4166",
   },
   {
     title: "Jason Milne",
