@@ -45,11 +45,13 @@ interface DocsShellProps {
   /* Shown on phones next to the menu button. */
   mobileTitle: string;
   toc?: TocItem[];
+  /* Shown above "On this page" (the guide's copy-for-AI button). */
+  tocTop?: ReactNode;
   /* Full-width content under the docs grid (the audit form). */
   after?: ReactNode;
 }
 
-const DocsShell = ({ children, currentSlug, mobileTitle, toc = [], after }: DocsShellProps) => {
+const DocsShell = ({ children, currentSlug, mobileTitle, toc = [], tocTop, after }: DocsShellProps) => {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
   const active = useActiveSection(toc.map((t) => t.id));
@@ -70,7 +72,7 @@ const DocsShell = ({ children, currentSlug, mobileTitle, toc = [], after }: Docs
               <SheetTrigger asChild>
                 <button
                   type="button"
-                  className="inline-flex h-9 items-center gap-2 border border-border px-3 text-sm font-medium transition-transform active:scale-[0.97]"
+                  className="inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap border border-border px-3 text-sm font-medium transition-transform active:scale-[0.97]"
                 >
                   <Menu className="h-4 w-4" />
                   Browse guides
@@ -100,6 +102,7 @@ const DocsShell = ({ children, currentSlug, mobileTitle, toc = [], after }: Docs
             {toc.length > 0 ? (
               <aside className="hidden xl:block">
                 <div className="sticky top-16 max-h-[calc(100vh-4rem)] overflow-y-auto py-10 text-sm">
+                  {tocTop && <div className="mb-6">{tocTop}</div>}
                   <p className="font-semibold text-foreground">On this page</p>
                   <ul className="mt-3 border-l border-border">
                     {toc.map((t) => (

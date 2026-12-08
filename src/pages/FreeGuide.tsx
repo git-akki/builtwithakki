@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Check, ChevronRight, Copy, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronRight, Copy } from "lucide-react";
 import AuditForm from "@/components/AuditForm";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import DocsShell, { type TocItem } from "@/components/free/DocsShell";
 import NotFound from "@/pages/NotFound";
 import { CATEGORY_LABELS, ORDERED_GUIDES, findGuide, guidePrompt, type Guide, type GuideStep } from "@/content/freebies";
@@ -52,7 +53,10 @@ function Paragraphs({ text }: { text: string }) {
   );
 }
 
-function CopyForAI({ guide }: { guide: Guide }) {
+/* Icon-only, same look as the code-block copy button. Tooltip names it on hover and
+   confirms after a click (also on touch, where there is no hover). */
+function CopyForAI({ guide, side = "left" }: { guide: Guide; side?: "left" | "bottom" }) {
+  const [hover, setHover] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const copy = async () => {
@@ -60,25 +64,26 @@ function CopyForAI({ guide }: { guide: Guide }) {
       await navigator.clipboard.writeText(guidePrompt(guide));
       setCopied(true);
       track("guide_copy_ai", { slug: guide.slug });
-      window.setTimeout(() => setCopied(false), 2200);
+      window.setTimeout(() => setCopied(false), 1800);
     } catch {
-      /* Clipboard blocked: nothing to copy from, so leave the button as it was. */
+      /* Clipboard blocked: leave the button as it was. */
     }
   };
 
   return (
-    <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
-      <button
-        type="button"
-        onClick={copy}
-        aria-live="polite"
-        className="inline-flex h-10 items-center gap-2 border border-border bg-card px-4 text-sm font-medium text-foreground transition-[transform,border-color,color] duration-150 ease-out hover:border-primary/60 active:scale-[0.97]"
-      >
-        {copied ? <Check className="h-4 w-4 text-primary" /> : <Sparkles className="h-4 w-4 text-primary" />}
-        {copied ? "Copied. Paste it in your AI chat" : "Copy for ChatGPT / Claude"}
-      </button>
-      <span className="text-sm text-muted-foreground">It walks you through each step on your own setup.</span>
-    </div>
+    <Tooltip open={hover || copied} onOpenChange={setHover} delayDuration={150}>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          onClick={copy}
+          aria-label={copied ? "Copied" : "Copy this guide for ChatGPT or Claude"}
+          className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        >
+          {copied ? <Check className="h-4 w-4 text-primary" /> : <Copy className="h-4 w-4" />}
+        </button>
+      </TooltipTrigger>
+      <TooltipContent side={side}>{copied ? "Copied. Paste it in your AI chat" : "Copy for ChatGPT / Claude"}</TooltipContent>
+    </Tooltip>
   );
 }
 
@@ -134,6 +139,7 @@ const FreeGuide = () => {
       currentSlug={guide.slug}
       mobileTitle={guide.title}
       toc={toc}
+      tocTop={<CopyForAI guide={guide} />}
       after={
         <div className="border-t border-border">
           <AuditForm
@@ -145,6 +151,7 @@ const FreeGuide = () => {
       }
     >
       <article>
+        <div className="flex items-center justify-between gap-4">
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-muted-foreground">
           <Link to="/free" className="hover:text-foreground transition-colors">
             Free guides
@@ -152,19 +159,22 @@ const FreeGuide = () => {
           <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" />
           <span>{CATEGORY_LABELS[guide.category].title}</span>
         </nav>
+          <div className="xl:hidden">
+            <CopyForAI guide={guide} side="bottom" />
+          </div>
+        </div>
 
         <h1 className="mt-4 text-3xl sm:text-4xl font-bold tracking-tight leading-tight">{guide.title}</h1>
         <p className="mt-4 text-lg text-muted-foreground leading-relaxed">{guide.summary}</p>
         <p className="mt-4 flex flex-wrap gap-x-2 text-sm text-muted-foreground">
           {meta.map((m, i) => (
-            <span key={m}>
-              {i > 0 && <span aria-hidden="true" className="mr-2">·</span>}
+            <span key={m} className="whitespace-nowrap">
               {m}
+              {i < meta.length - 1 && <span aria-hidden="true" className="ml-2">·</span>}
             </span>
           ))}
         </p>
 
-        <CopyForAI guide={guide} />
 
         {hasNeed && (
           <section id="you-need" className="mt-10 scroll-mt-32 border border-border bg-card p-5">
