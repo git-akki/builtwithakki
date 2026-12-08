@@ -1,15 +1,14 @@
-# Handoff: 2026-12-07
+# Handoff: 2026-12-08
 
 ## 1. Goal
 buildwithakash.in (the Instagram bio link) moves from Vercel to Cloudflare, and becomes the home of every reel freebie: Instagram reels end "Comment KEYWORD", the DM links to buildwithakash.in/free/<keyword>, and each guide ends with the free ops audit form.
 
 ## 2. Current state
-- Committed locally on branch `fix/ig-landing-trust-fixes`, NOT pushed: `26d45d0` (Cloudflare Worker + D1 + audit form, the 2026-10-28 work) and `efb555f` (/free guides).
-- /free and /free/:slug built: 37 guides, one per batch-01 reel keyword (content/inbox/batch-01-founder-reels/topics.md). Keyword lookup is case-insensitive (/free/SPAM works). Unknown slug shows the 404 page.
-- Checked locally on a production build (vite preview): index lists 37 guides, guide pages render steps, copy buttons, sources and the audit form (lead source `guide-<slug>`); no horizontal overflow at 390 px.
-- `npm test` 25/25 (20 worker + 5 content). App type check: only the old `inert` error in WebsiteShowcase.tsx. Lint clean on changed files. `vite build` passes; guide pages are lazy chunks.
-- NOT deployed: wrangler login expired on 2026-12-07 and both tokens in `~/Work/Personal/.env` (CLOUDFLARE_API_TOKEN, CF_TOKEN) fail Workers auth (code 10000). The test URL https://builtwithakki.akashyadav.workers.dev still serves the 2026-10-28 build.
-- Live buildwithakash.in is still the Aug 19 Vercel build (x-vercel-id header seen 2026-12-07). Its contact form is broken (dead Supabase).
+- DEPLOYED 2026-12-08: version 80ba5004-29c4-4057-bd13-13916fae04f7, from branch `fix/ig-landing-trust-fixes` at `996c868`. Branch committed locally, NOT pushed.
+- www.buildwithakash.in is now a Workers custom domain and serves the Cloudflare build (server: cloudflare, no x-vercel-id). /free and all 37 /free/<keyword> guides render live (checked in a real browser, ok=37).
+- Apex buildwithakash.in is STILL on Vercel (x-vercel-id) and redirects to www, so every link works, but the apex cutover is not done. REDIRECT_WWW is still "false".
+- Deploy used an account API token Akash pasted in chat on 2026-12-08 (valid on /accounts/774ef1aff85a0f549e18d729866ed821/tokens/verify). It is not saved anywhere. Its DNS permissions are unknown. The two tokens in ~/Work/Personal/.env are still dead.
+- Guides carry no client business details since `996c868` (counts, payment plans, post stats removed). Tests 25/25, build passes.
 
 ## 3. Active files
 - `src/content/freebies/types.ts`: Guide type (plain strings, no markdown).
@@ -24,6 +23,8 @@ buildwithakash.in (the Instagram bio link) moves from Vercel to Cloudflare, and 
 ## 4. Changes made
 - `26d45d0` Move hosting to Cloudflare Workers + D1, add ops audit form (committed the uncommitted 2026-10-28 work).
 - `efb555f` Add /free guides: one page per reel keyword.
+- `996c868` Remove client business details from free guides.
+- 2026-12-08: `npm run deploy` with the pasted account token + CLOUDFLARE_ACCOUNT_ID; www custom domain attached by the deploy.
 
 ## 5. Failed attempts
 - First audit read "$0" on the case card as a second overnight cost. It was the count-up animation caught before it scrolled into view. Always read the component before calling something a contradiction.
@@ -35,12 +36,13 @@ buildwithakash.in (the Instagram bio link) moves from Vercel to Cloudflare, and 
 - 2026-10-28: `@cloudflare/vitest-pool-workers` was the approved test runner, but its API changed across versions (SELF/env moved to cloudflare:workers). Tests run in plain vitest with fakes instead; live provider behavior was checked on workers.dev.
 - 2026-10-28: `npm install wrangler@4` with `@cloudflare/workers-types@4` hits ERESOLVE; wrangler 4.154 wants workers-types ^5.
 - 2026-12-07: `wrangler deploy` with CLOUDFLARE_API_TOKEN and CF_TOKEN from ~/Work/Personal/.env: "Authentication error [code: 10000]", then "Too many authentication failures [code: 10502]". Do not retry those tokens; run `npx wrangler login` interactively instead.
+- 2026-12-08: checking /free/<slug> with curl returned 200 for every path, real or not, because the Worker serves the SPA fallback. Render pages in a browser to verify a guide exists.
 - 2026-12-07: gstack headless browser cannot read Instagram (logged out); not related to this repo.
 
 ## 6. Next steps
-1. Akash, in Terminal: `cd ~/Work/Personal/builtwithakki`, `npx wrangler login`, `npm run deploy`. Then open https://builtwithakki.akashyadav.workers.dev/free/spam and check it.
-2. Cutover (Cloudflare dashboard, about 5 min, menu path unverified): note the current DNS records for `@` and `www` of buildwithakash.in, delete those two, then Workers & Pages, builtwithakki, Settings, Domains & Routes, add custom domains `buildwithakash.in` and `www.buildwithakash.in`. Then set REDIRECT_WWW to "true" in wrangler.jsonc and `npm run deploy`.
-3. After cutover, check these return 200 signed out: https://buildwithakash.in/free , https://buildwithakash.in/free/spam . Submit the audit form once from a guide page and confirm the D1 row has source ending in guide-spam.
+1. Akash: rotate the token pasted in chat (Cloudflare dashboard, API tokens), then put the new one in ~/Work/Personal/.env as CLOUDFLARE_API_TOKEN with CLOUDFLARE_ACCOUNT_ID=774ef1aff85a0f549e18d729866ed821 for future deploys.
+2. Apex cutover (needs Akash's OK, live DNS): note the current `@` record of buildwithakash.in, delete it, add `buildwithakash.in` as a Workers custom domain on builtwithakki. Then set REDIRECT_WWW to "true" if apex should be canonical (decide which host is canonical first), `npm run deploy`.
+3. After cutover: check https://buildwithakash.in/free and /free/spam render in a browser (the SPA returns 200 for every path, so curl proves nothing). Submit the audit form once from a guide page and confirm the D1 row source ends in guide-spam.
 4. Resend: verify buildwithakash.in at resend.com/domains, set FROM_EMAIL and CONFIRMATION_FROM, set TO_EMAIL back to work.17akki.akash@gmail.com, `npm run deploy`.
 5. Delete QA rows: `npx wrangler d1 execute builtwithakki-leads --remote --command "DELETE FROM leads WHERE email LIKE 'work.17akki.akash+qa@%'"`.
 6. Push the branch / merge to main only after cutover (main may still auto-deploy to Vercel).

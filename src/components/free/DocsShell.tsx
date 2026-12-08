@@ -1,0 +1,136 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { useLocation } from "react-router-dom";
+import { Menu } from "lucide-react";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import GuideNav from "./GuideNav";
+import { cn } from "@/lib/utils";
+
+export interface TocItem {
+  id: string;
+  label: string;
+}
+
+/* Highlights the section currently at the top of the screen. */
+function useActiveSection(ids: string[]) {
+  const [active, setActive] = useState<string | undefined>(ids[0]);
+  const key = ids.join("|");
+
+  useEffect(() => {
+    if (ids.length === 0) return;
+    const visible = new Map<string, boolean>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => visible.set(e.target.id, e.isIntersecting));
+        const first = ids.find((id) => visible.get(id));
+        if (first) setActive(first);
+      },
+      { rootMargin: "-96px 0px -65% 0px" },
+    );
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+
+  return active;
+}
+
+interface DocsShellProps {
+  children: ReactNode;
+  currentSlug?: string;
+  /* Shown on phones next to the menu button. */
+  mobileTitle: string;
+  toc?: TocItem[];
+  /* Full-width content under the docs grid (the audit form). */
+  after?: ReactNode;
+}
+
+const DocsShell = ({ children, currentSlug, mobileTitle, toc = [], after }: DocsShellProps) => {
+  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  const active = useActiveSection(toc.map((t) => t.id));
+
+  /* New guide: start at the top and close the phone menu. */
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    setOpen(false);
+  }, [pathname]);
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <Navbar />
+      <main id="main-content" className="pt-16">
+        <div className="sticky top-16 z-40 border-b border-border bg-background/95 backdrop-blur lg:hidden">
+          <div className="container flex h-12 items-center gap-3">
+            <Sheet open={open} onOpenChange={setOpen}>
+              <SheetTrigger asChild>
+                <button
+                  type="button"
+                  className="inline-flex h-9 items-center gap-2 border border-border px-3 text-sm font-medium transition-transform active:scale-[0.97]"
+                >
+                  <Menu className="h-4 w-4" />
+                  Browse guides
+                </button>
+              </SheetTrigger>
+              <SheetContent side="left" onOpenAutoFocus={(e) => e.preventDefault()} className="w-[85vw] max-w-sm overflow-y-auto p-6 pt-12">
+                <SheetTitle className="sr-only">Free guides</SheetTitle>
+                <GuideNav currentSlug={currentSlug} onNavigate={() => setOpen(false)} />
+              </SheetContent>
+            </Sheet>
+            <span className="truncate text-sm text-muted-foreground">{mobileTitle}</span>
+          </div>
+        </div>
+
+        <div className="container max-w-[88rem]">
+          <div className="lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[16rem_minmax(0,1fr)_13rem]">
+            <aside className="hidden lg:block">
+              <div className="sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto border-r border-border py-10 pr-6">
+                <GuideNav currentSlug={currentSlug} />
+              </div>
+            </aside>
+
+            <div className="min-w-0 py-10 sm:py-14">
+              <div className="mx-auto max-w-2xl">{children}</div>
+            </div>
+
+            {toc.length > 0 ? (
+              <aside className="hidden xl:block">
+                <div className="sticky top-16 max-h-[calc(100vh-4rem)] overflow-y-auto py-10 text-sm">
+                  <p className="font-semibold text-foreground">On this page</p>
+                  <ul className="mt-3 border-l border-border">
+                    {toc.map((t) => (
+                      <li key={t.id}>
+                        <a
+                          href={`#${t.id}`}
+                          className={cn(
+                            "-ml-px block border-l-2 py-1 pl-3 leading-snug transition-colors duration-150",
+                            active === t.id
+                              ? "border-primary text-foreground"
+                              : "border-transparent text-muted-foreground hover:text-foreground",
+                          )}
+                        >
+                          {t.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </aside>
+            ) : (
+              <div className="hidden xl:block" />
+            )}
+          </div>
+        </div>
+
+        {after}
+      </main>
+      <Footer />
+    </div>
+  );
+};
+
+export default DocsShell;

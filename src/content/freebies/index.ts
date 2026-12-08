@@ -24,3 +24,6 @@ export function findGuide(slugOrKeyword: string | undefined): Guide | undefined 
   if (!slugOrKeyword) return undefined;
   return BY_SLUG.get(slugOrKeyword.trim().toLowerCase());
 }
+
+/* Reading order used by the sidebar and the previous / next links. */
+export const ORDERED_GUIDES: Guide[] = CATEGORY_ORDER.flatMap((c) => GUIDES.filter((g) => g.category === c));

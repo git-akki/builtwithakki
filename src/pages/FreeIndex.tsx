@@ -1,8 +1,7 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import DocsShell from "@/components/free/DocsShell";
 import { CATEGORY_LABELS, CATEGORY_ORDER, GUIDES } from "@/content/freebies";
 
 const DEFAULT_TITLE = "Akash Yadav | Web & AI Systems Engineer";
@@ -15,51 +14,53 @@ const FreeIndex = () => {
     };
   }, []);
 
-  return (
-    <div className="min-h-screen bg-background text-foreground">
-      <Navbar />
-      <main id="main-content" className="pt-16">
-        <div className="container max-w-4xl py-16 sm:py-24">
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">Free guides for founders</h1>
-          <p className="mt-4 max-w-2xl text-lg text-muted-foreground leading-relaxed">
-            Every guide from the reels, step by step. No email needed. Each one was checked
-            against the tool's own help pages.
-          </p>
+  const groups = CATEGORY_ORDER.map((category) => ({
+    category,
+    guides: GUIDES.filter((g) => g.category === category),
+  })).filter((g) => g.guides.length > 0);
 
-          {CATEGORY_ORDER.map((category) => {
-            const guides = GUIDES.filter((g) => g.category === category);
-            if (guides.length === 0) return null;
-            const label = CATEGORY_LABELS[category];
-            return (
-              <section key={category} className="mt-16" aria-labelledby={`cat-${category}`}>
-                <h2 id={`cat-${category}`} className="text-xl font-semibold">
-                  {label.title}
-                </h2>
-                <p className="mt-1 text-muted-foreground">{label.intro}</p>
-                <ul className="mt-6 grid gap-4 sm:grid-cols-2">
-                  {guides.map((g) => (
-                    <li key={g.slug}>
-                      <Link
-                        to={`/free/${g.slug}`}
-                        className="group flex h-full flex-col rounded-lg border border-border bg-card p-5 transition-colors hover:border-primary/60"
-                      >
-                        <span className="font-semibold leading-snug text-foreground">{g.title}</span>
-                        <span className="mt-2 text-sm text-muted-foreground leading-relaxed">{g.summary}</span>
-                        <span className="mt-auto pt-4 flex items-center justify-between text-sm text-muted-foreground">
-                          <span>{[g.time, g.cost].filter(Boolean).join(" · ")}</span>
-                          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            );
-          })}
-        </div>
-      </main>
-      <Footer />
-    </div>
+  const toc = groups.map(({ category }) => ({ id: `cat-${category}`, label: CATEGORY_LABELS[category].title }));
+
+  return (
+    <DocsShell mobileTitle="All guides" toc={toc}>
+      <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">Free guides for founders</h1>
+      <p className="mt-4 text-lg text-muted-foreground leading-relaxed">
+        Every guide from the reels, step by step. No email needed. Each one was checked against
+        the tool's own help pages.
+      </p>
+      <p className="mt-3 text-sm text-muted-foreground">{GUIDES.length} guides</p>
+
+      {groups.map(({ category, guides }) => {
+        const label = CATEGORY_LABELS[category];
+        return (
+          <section key={category} id={`cat-${category}`} className="mt-14 scroll-mt-32" aria-labelledby={`h-${category}`}>
+            <h2 id={`h-${category}`} className="text-xl font-semibold">
+              {label.title}
+            </h2>
+            <p className="mt-1 text-muted-foreground">{label.intro}</p>
+            <ul className="mt-5 divide-y divide-border border-y border-border">
+              {guides.map((g) => (
+                <li key={g.slug}>
+                  <Link to={`/free/${g.slug}`} className="group flex items-start gap-4 py-4">
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-medium leading-snug text-foreground group-hover:text-primary transition-colors duration-150">
+                        {g.title}
+                      </span>
+                      <span className="mt-1 block text-sm text-muted-foreground leading-relaxed">{g.summary}</span>
+                    </span>
+                    <span className="hidden sm:block shrink-0 pt-0.5 text-sm text-muted-foreground">{g.time}</span>
+                    <ArrowRight
+                      aria-hidden="true"
+                      className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-primary"
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+    </DocsShell>
   );
 };
 

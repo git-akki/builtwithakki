@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Check, Copy } from "lucide-react";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import { ArrowLeft, ArrowRight, Check, ChevronRight, Copy } from "lucide-react";
 import AuditForm from "@/components/AuditForm";
+import DocsShell, { type TocItem } from "@/components/free/DocsShell";
 import NotFound from "@/pages/NotFound";
-import { findGuide, type GuideStep } from "@/content/freebies";
+import { CATEGORY_LABELS, ORDERED_GUIDES, findGuide, type GuideStep } from "@/content/freebies";
 import { track } from "@/lib/analytics";
 
 const DEFAULT_TITLE = "Akash Yadav | Web & AI Systems Engineer";
@@ -55,7 +54,7 @@ function Paragraphs({ text }: { text: string }) {
 
 function Step({ step, index, slug }: { step: GuideStep; index: number; slug: string }) {
   return (
-    <li className="grid grid-cols-[2.5rem_1fr] gap-x-4">
+    <li id={`step-${index + 1}`} className="grid scroll-mt-32 grid-cols-[2.5rem_1fr] gap-x-4">
       <span aria-hidden="true" className="text-2xl font-bold text-primary tabular-nums leading-tight">
         {index + 1}
       </span>
@@ -85,92 +84,27 @@ const FreeGuide = () => {
 
   if (!guide) return <NotFound />;
 
-  const meta = [guide.time, guide.cost].filter(Boolean).join(" · ");
+  const meta = [guide.time, guide.cost, `Checked ${formatDate(guide.checked)}`].filter(Boolean);
+  const position = ORDERED_GUIDES.findIndex((g) => g.slug === guide.slug);
+  const prev = position > 0 ? ORDERED_GUIDES[position - 1] : undefined;
+  const next = position < ORDERED_GUIDES.length - 1 ? ORDERED_GUIDES[position + 1] : undefined;
+  const hasNeed = !!guide.youNeed && guide.youNeed.length > 0;
+  const hasWatch = !!guide.watchOut && guide.watchOut.length > 0;
+
+  const toc: TocItem[] = [
+    ...(hasNeed ? [{ id: "you-need", label: "You need" }] : []),
+    ...guide.steps.map((s, i) => ({ id: `step-${i + 1}`, label: `${i + 1}. ${s.title}` })),
+    ...(guide.proof ? [{ id: "proof", label: "From our own work" }] : []),
+    ...(hasWatch ? [{ id: "watch-out", label: "Watch out" }] : []),
+    { id: "sources", label: "Sources" },
+  ];
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <Navbar />
-      <main id="main-content" className="pt-16">
-        <article className="container max-w-2xl py-16 sm:py-24">
-          <Link
-            to="/free"
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            All free guides
-          </Link>
-
-          <h1 className="mt-8 text-3xl sm:text-4xl font-bold tracking-tight leading-tight">{guide.title}</h1>
-          <p className="mt-4 text-lg text-muted-foreground leading-relaxed">{guide.summary}</p>
-          {meta && <p className="mt-4 text-sm text-muted-foreground">{meta}</p>}
-
-          {guide.youNeed && guide.youNeed.length > 0 && (
-            <section className="mt-10">
-              <h2 className="text-sm font-semibold text-foreground">You need</h2>
-              <ul className="mt-3 space-y-1.5 text-muted-foreground">
-                {guide.youNeed.map((item) => (
-                  <li key={item} className="flex gap-2">
-                    <span aria-hidden="true" className="text-primary">•</span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          <section className="mt-12">
-            <h2 className="sr-only">Steps</h2>
-            <ol className="space-y-10">
-              {guide.steps.map((step, i) => (
-                <Step key={i} step={step} index={i} slug={guide.slug} />
-              ))}
-            </ol>
-          </section>
-
-          {guide.proof && (
-            <section className="mt-14 border-l-2 border-primary pl-5">
-              <h2 className="text-sm font-semibold text-foreground">From our own work</h2>
-              <p className="mt-2 text-muted-foreground leading-relaxed">{guide.proof}</p>
-            </section>
-          )}
-
-          {guide.watchOut && guide.watchOut.length > 0 && (
-            <section className="mt-14">
-              <h2 className="text-xl font-semibold">Watch out</h2>
-              <ul className="mt-4 space-y-3 text-muted-foreground leading-relaxed">
-                {guide.watchOut.map((item) => (
-                  <li key={item} className="flex gap-2">
-                    <span aria-hidden="true" className="text-primary">•</span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          <section className="mt-14 text-sm text-muted-foreground leading-relaxed">
-            <p>
-              Menu names change often. If a label on your screen is a little different, look
-              for the closest match.
-            </p>
-            <h2 className="mt-6 font-semibold text-foreground">Sources, checked {formatDate(guide.checked)}</h2>
-            <ul className="mt-2 space-y-1">
-              {guide.sources.map((s) => (
-                <li key={s.url}>
-                  <a
-                    href={s.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline underline-offset-4 hover:text-foreground"
-                  >
-                    {s.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </article>
-
+    <DocsShell
+      currentSlug={guide.slug}
+      mobileTitle={guide.title}
+      toc={toc}
+      after={
         <div className="border-t border-border">
           <AuditForm
             source={`guide-${guide.slug}`}
@@ -178,9 +112,116 @@ const FreeGuide = () => {
             intro="Answer three questions. Within 48 hours we send you a short written list of the first three things we would automate in your business."
           />
         </div>
-      </main>
-      <Footer />
-    </div>
+      }
+    >
+      <article>
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-muted-foreground">
+          <Link to="/free" className="hover:text-foreground transition-colors">
+            Free guides
+          </Link>
+          <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" />
+          <span>{CATEGORY_LABELS[guide.category].title}</span>
+        </nav>
+
+        <h1 className="mt-4 text-3xl sm:text-4xl font-bold tracking-tight leading-tight">{guide.title}</h1>
+        <p className="mt-4 text-lg text-muted-foreground leading-relaxed">{guide.summary}</p>
+        <p className="mt-4 flex flex-wrap gap-x-2 text-sm text-muted-foreground">
+          {meta.map((m, i) => (
+            <span key={m}>
+              {i > 0 && <span aria-hidden="true" className="mr-2">·</span>}
+              {m}
+            </span>
+          ))}
+        </p>
+
+        {hasNeed && (
+          <section id="you-need" className="mt-10 scroll-mt-32 border border-border bg-card p-5">
+            <h2 className="text-sm font-semibold text-foreground">You need</h2>
+            <ul className="mt-3 space-y-1.5 text-muted-foreground">
+              {guide.youNeed!.map((item) => (
+                <li key={item} className="flex gap-2">
+                  <span aria-hidden="true" className="text-primary">•</span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <section className="mt-12">
+          <h2 className="sr-only">Steps</h2>
+          <ol className="space-y-10">
+            {guide.steps.map((step, i) => (
+              <Step key={i} step={step} index={i} slug={guide.slug} />
+            ))}
+          </ol>
+        </section>
+
+        {guide.proof && (
+          <section id="proof" className="mt-14 scroll-mt-32 border-l-2 border-primary pl-5">
+            <h2 className="text-sm font-semibold text-foreground">From our own work</h2>
+            <p className="mt-2 text-muted-foreground leading-relaxed">{guide.proof}</p>
+          </section>
+        )}
+
+        {hasWatch && (
+          <section id="watch-out" className="mt-14 scroll-mt-32">
+            <h2 className="text-xl font-semibold">Watch out</h2>
+            <ul className="mt-4 space-y-3 text-muted-foreground leading-relaxed">
+              {guide.watchOut!.map((item) => (
+                <li key={item} className="flex gap-2">
+                  <span aria-hidden="true" className="text-primary">•</span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <section id="sources" className="mt-14 scroll-mt-32 text-sm text-muted-foreground leading-relaxed">
+          <p>
+            Menu names change often. If a label on your screen is a little different, look for the
+            closest match.
+          </p>
+          <h2 className="mt-6 font-semibold text-foreground">Sources, checked {formatDate(guide.checked)}</h2>
+          <ul className="mt-2 space-y-1">
+            {guide.sources.map((s) => (
+              <li key={s.url}>
+                <a
+                  href={s.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-4 hover:text-foreground"
+                >
+                  {s.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <nav aria-label="More guides" className="mt-14 grid gap-4 sm:grid-cols-2">
+          {prev ? (
+            <Link to={`/free/${prev.slug}`} className="group border border-border p-4 transition-colors duration-150 hover:border-primary/60">
+              <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> Previous
+              </span>
+              <span className="mt-1 block font-medium leading-snug group-hover:text-primary">{prev.title}</span>
+            </Link>
+          ) : (
+            <span />
+          )}
+          {next && (
+            <Link to={`/free/${next.slug}`} className="group border border-border p-4 text-right transition-colors duration-150 hover:border-primary/60">
+              <span className="flex items-center justify-end gap-1.5 text-sm text-muted-foreground">
+                Next <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+              </span>
+              <span className="mt-1 block font-medium leading-snug group-hover:text-primary">{next.title}</span>
+            </Link>
+          )}
+        </nav>
+      </article>
+    </DocsShell>
   );
 };
 
