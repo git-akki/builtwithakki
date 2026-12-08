@@ -358,7 +358,7 @@ export const takes: Guide[] = [
       "Plain automation is not always better than an agent. It is a good place to start.",
     ],
     proof:
-      "One client had an order process that took 8 minutes per order, with about 50 orders a day. That is more than 6 hours of copying between a dashboard, Slack and email, every day. We built a plain automation in 3 days. It has no AI step. The order goes to the supplier in Slack, and when the supplier types the tracking number, the customer gets the tracking email. Another client runs many AI agents. That system worked, but it took weeks of fixes before it was reliable.",
+      "One client had an order process that meant hours of copying between a dashboard, Slack and email, every day. We built a plain automation in 3 days. It has no AI step. The order goes to the supplier in Slack, and when the supplier types the tracking number, the customer gets the tracking email. Another client runs many AI agents. That system worked, but it took weeks of fixes before it was reliable.",
     sources: [
       {
         label: "Our own client work (no public link)",

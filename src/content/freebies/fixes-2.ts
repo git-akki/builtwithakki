@@ -174,7 +174,7 @@ export const fixes2: Guide[] = [
       "The list of example pages is limited to 1,000 items.",
       "Menu names can change. Look for the closest name on your screen.",
     ],
-    proof: "On one client website, all 62 of 62 pages are now on Google.",
+    proof: "On one client website, every page is now on Google.",
     sources: [
       { label: "Search Console Help: Page indexing report", url: "https://support.google.com/webmasters/answer/7440203" },
     ],

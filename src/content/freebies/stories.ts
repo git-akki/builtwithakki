@@ -40,7 +40,7 @@ export const stories: Guide[] = [
       "Built-in integrations between these tools change over time. Check what each one passes today before you build.",
     ],
     proof:
-      "For an online course business, 60 subscriptions were on hold after failed payments and nobody had been emailed. After this flow, more than 30% of those customers came back. The build took about 1 week.",
+      "For an education platform, subscriptions were on hold after failed payments and nobody had been emailed. After this flow, more than 30% of those customers came back. The build took about 1 week.",
     sources: [
       { label: "Stripe: Smart Retries", url: "https://docs.stripe.com/billing/revenue-recovery/smart-retries" },
       { label: "Stripe: Webhooks", url: "https://docs.stripe.com/webhooks" },
@@ -87,7 +87,7 @@ export const stories: Guide[] = [
       "Add an alert for failed runs, so a stuck order does not wait unseen.",
     ],
     proof:
-      "Each order took 8 minutes by hand, and the business had 50 orders a day. That is more than 6 hours of copy and paste every day. We built the flow in 3 days. After that, nobody had to be hired for this work.",
+      "Every order was copied by hand, and that added up to hours of copy and paste every day. We built the flow in 3 days. After that, nobody had to be hired for this work.",
     sources: [
       { label: "n8n: Documentation", url: "https://docs.n8n.io/" },
       { label: "n8n: Slack node", url: "https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.slack/" },
@@ -180,7 +180,7 @@ export const stories: Guide[] = [
       "Check the output against your source. Ask the tool to name the lesson each idea came from.",
     ],
     proof:
-      "A client had more than 80 courses and no time to post about them. After we built this, one prompt gave slides, hooks and captions from the client's own material. It saves 10+ hours a week and the client is posting from it now.",
+      "A client had a whole library of courses and no time to post about them. After we built this, one prompt gave slides, hooks and captions from the client's own material. It saves 10+ hours a week and the client is posting from it now.",
     sources: [
       { label: "NotebookLM Help", url: "https://support.google.com/notebooklm" },
       { label: "Claude Code: Connect tools with MCP", url: "https://docs.claude.com/en/docs/claude-code/mcp" },
@@ -204,7 +204,7 @@ export const stories: Guide[] = [
       {
         title: "Choose what to store per customer",
         body: "Keep the same small set of values for every customer. Store them on the order so your team sees them in one place.",
-        code: "Payments committed: 12\nPayments completed: 4\nPayments remaining: 8\nAmount per payment: {amount}\nStatus: active\nFirst payment date: {date}\nLast payment date: {date}",
+        code: "Payments committed: {total}\nPayments completed: {paid}\nPayments remaining: {left}\nAmount per payment: {amount}\nStatus: active\nFirst payment date: {date}\nLast payment date: {date}",
       },
       {
         title: "Update the count on every renewal",
@@ -225,7 +225,7 @@ export const stories: Guide[] = [
       "A custom plugin needs updates. Check it again after major WooCommerce or WordPress updates.",
     ],
     proof:
-      "For an online course business, customers paid for a course in 12 payments. We built a small plugin that tracks paid, remaining and last payment for each customer. It imports old payments from CSV and updates the counter by itself on each renewal.",
+      "For an education platform, customers paid in parts. We built a small plugin that tracks paid, remaining and last payment for each customer. It imports old payments from CSV and updates the counter by itself on each renewal.",
     sources: [
       { label: "WooCommerce: Subscriptions documentation", url: "https://woocommerce.com/document/subscriptions/" },
       { label: "WooCommerce Subscriptions", url: "https://woocommerce.com/products/woocommerce-subscriptions/" },
@@ -266,7 +266,7 @@ export const stories: Guide[] = [
       "Ask a client before you show their account or insights. If you do not have permission, show only the numbers.",
     ],
     proof:
-      "One carousel for a client got 36,000 views, 1,175 comments, 533 saves and 59 follows. It was not an ad. It used these 7 slides and ended with a one-word comment request for a freebie.",
+      "One carousel for a client got over a thousand comments. It was not an ad. It used these 7 slides and ended with a one-word comment request for a freebie.",
     sources: [
       { label: "Instagram Help Center", url: "https://help.instagram.com/" },
       { label: "ManyChat: Help center", url: "https://help.manychat.com/" },
@@ -361,7 +361,7 @@ export const stories: Guide[] = [
       "Ask your client before you show their name or site in public.",
     ],
     proof:
-      "For an author's website, all 62 of 62 pages are indexed on Google. The site is number 1 on Google and number 2 on Bing for her name. We added Search Console with the sitemap, imported the site into Bing Webmaster Tools, and installed Clarity.",
+      "For an author's website, every page is indexed on Google. The site is number 1 on Google and number 2 on Bing for her name. We added Search Console with the sitemap, imported the site into Bing Webmaster Tools, and installed Clarity.",
     sources: [
       { label: "Google Search Console Help", url: "https://support.google.com/webmasters" },
       { label: "Bing Webmaster Tools Help", url: "https://www.bing.com/webmasters/help" },
