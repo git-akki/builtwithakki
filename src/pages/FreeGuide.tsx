@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, ChevronRight, Copy } from "lucide-react";
 import AuditForm from "@/components/AuditForm";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import * as TooltipPrimitive from "@radix-ui/react-tooltip";
+import { ClaudeMark, GeminiMark, OpenAIMark } from "@/components/free/BrandMarks";
 import DocsShell, { type TocItem } from "@/components/free/DocsShell";
 import NotFound from "@/pages/NotFound";
 import { CATEGORY_LABELS, ORDERED_GUIDES, findGuide, guidePrompt, type Guide, type GuideStep } from "@/content/freebies";
@@ -53,9 +54,9 @@ function Paragraphs({ text }: { text: string }) {
   );
 }
 
-/* Icon-only, same look as the code-block copy button. Tooltip names it on hover and
-   confirms after a click (also on touch, where there is no hover). */
-function CopyForAI({ guide, side = "left" }: { guide: Guide; side?: "left" | "bottom" }) {
+/* Copy-for-AI button: the AI marks say what it is for, the copy icon says what it does.
+   Label fades in on the right on hover, fades out on leave (also shown after a tap). */
+function CopyForAI({ guide }: { guide: Guide }) {
   const [hover, setHover] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -71,19 +72,32 @@ function CopyForAI({ guide, side = "left" }: { guide: Guide; side?: "left" | "bo
   };
 
   return (
-    <Tooltip open={hover || copied} onOpenChange={setHover} delayDuration={150}>
-      <TooltipTrigger asChild>
+    <TooltipPrimitive.Root open={hover || copied} onOpenChange={setHover} delayDuration={150}>
+      <TooltipPrimitive.Trigger asChild>
         <button
           type="button"
           onClick={copy}
-          aria-label={copied ? "Copied" : "Copy this guide for ChatGPT or Claude"}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          aria-label={copied ? "Copied" : "Copy this guide for ChatGPT, Claude or Gemini"}
+          className="inline-flex h-9 items-center gap-2.5 border border-border px-2.5 text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground"
         >
+          <span className="flex items-center gap-1.5" aria-hidden="true">
+            <OpenAIMark className="h-3.5 w-3.5 text-foreground" />
+            <ClaudeMark className="h-3.5 w-3.5" />
+            <GeminiMark className="h-3.5 w-3.5" />
+          </span>
+          <span aria-hidden="true" className="h-4 w-px bg-border" />
           {copied ? <Check className="h-4 w-4 text-primary" /> : <Copy className="h-4 w-4" />}
         </button>
-      </TooltipTrigger>
-      <TooltipContent side={side}>{copied ? "Copied. Paste it in your AI chat" : "Copy for ChatGPT / Claude"}</TooltipContent>
-    </Tooltip>
+      </TooltipPrimitive.Trigger>
+      <TooltipPrimitive.Content
+        side="right"
+        sideOffset={8}
+        collisionPadding={12}
+        className="z-50 border border-border bg-popover px-3 py-1.5 text-sm text-popover-foreground shadow-md animate-in fade-in-0 duration-150 ease-out data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-100"
+      >
+        {copied ? "Copied. Paste it in your AI chat" : "Copy for your AI chat"}
+      </TooltipPrimitive.Content>
+    </TooltipPrimitive.Root>
   );
 }
 
@@ -139,7 +153,6 @@ const FreeGuide = () => {
       currentSlug={guide.slug}
       mobileTitle={guide.title}
       toc={toc}
-      tocTop={<CopyForAI guide={guide} />}
       after={
         <div className="border-t border-border">
           <AuditForm
@@ -159,12 +172,18 @@ const FreeGuide = () => {
           <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" />
           <span>{CATEGORY_LABELS[guide.category].title}</span>
         </nav>
-          <div className="xl:hidden">
-            <CopyForAI guide={guide} side="bottom" />
+          <div className="sm:hidden">
+            <CopyForAI guide={guide} />
           </div>
         </div>
 
-        <h1 className="mt-4 text-3xl sm:text-4xl font-bold tracking-tight leading-tight">{guide.title}</h1>
+        <div className="mt-4 flex items-start justify-between gap-4">
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight">{guide.title}</h1>
+          {/* Top right of the title, where docs sites put "Copy page": next to what it copies. */}
+          <div className="hidden shrink-0 pt-1.5 sm:block">
+            <CopyForAI guide={guide} />
+          </div>
+        </div>
         <p className="mt-4 text-lg text-muted-foreground leading-relaxed">{guide.summary}</p>
         <p className="mt-4 flex flex-wrap gap-x-2 text-sm text-muted-foreground">
           {meta.map((m, i) => (

@@ -25,6 +25,8 @@ buildwithakash.in (the Instagram bio link) moves from Vercel to Cloudflare, and 
 - `efb555f` Add /free guides: one page per reel keyword.
 - `996c868` Remove client business details from free guides.
 - `410994d` Docs-style layout for /free (sidebar with search, On this page, previous/next, phone drawer). Deployed 2026-12-08 as version 1ab341d5-674f-4e57-8ff6-ea4df291821b, checked live.
+- `3190627` + `5be2971` Copy for ChatGPT / Claude: icon button (same as code copy) with hover label, top of the On this page column, beside the breadcrumb on smaller screens. Deployed as 5a8fc5a3-fcdd-494b-a948-a59b00ad1e56.
+- Copy button with ChatGPT/Claude/Gemini marks + fade label (BrandMarks.tsx), circular headshot favicon set (favicon.ico, -32, -192, -512, apple-touch-icon) linked in index.html, collapsible sidebar groups + hide/show sidebar (remembered in localStorage "free-sidebar").
 - 2026-12-08: `npm run deploy` with the pasted account token + CLOUDFLARE_ACCOUNT_ID; www custom domain attached by the deploy.
 
 ## 5. Failed attempts

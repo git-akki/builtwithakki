@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
-import { Menu } from "lucide-react";
+import { Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -53,6 +53,22 @@ interface DocsShellProps {
 
 const DocsShell = ({ children, currentSlug, mobileTitle, toc = [], tocTop, after }: DocsShellProps) => {
   const [open, setOpen] = useState(false);
+  /* Desktop: the sidebar can be hidden for a wider reading column. Remembered per browser. */
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem("free-sidebar") === "hidden";
+    } catch {
+      return false;
+    }
+  });
+  const setSidebar = (hidden: boolean) => {
+    setCollapsed(hidden);
+    try {
+      localStorage.setItem("free-sidebar", hidden ? "hidden" : "shown");
+    } catch {
+      /* private mode: just do not remember */
+    }
+  };
   const { pathname } = useLocation();
   const active = useActiveSection(toc.map((t) => t.id));
 
@@ -88,11 +104,45 @@ const DocsShell = ({ children, currentSlug, mobileTitle, toc = [], tocTop, after
         </div>
 
         <div className="container max-w-[88rem]">
-          <div className="lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[16rem_minmax(0,1fr)_13rem]">
-            <aside className="hidden lg:block">
-              <div className="sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto border-r border-border py-10 pr-6">
-                <GuideNav currentSlug={currentSlug} />
-              </div>
+          <div
+            className={cn(
+              "lg:grid lg:gap-12 lg:transition-[grid-template-columns] lg:duration-300 lg:ease-out",
+              collapsed
+                ? "lg:grid-cols-[2.25rem_minmax(0,1fr)] xl:grid-cols-[2.25rem_minmax(0,1fr)_13rem]"
+                : "lg:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)_13rem]",
+            )}
+          >
+            <aside className="hidden min-w-0 lg:block">
+              {collapsed ? (
+                <div className="sticky top-16 py-10">
+                  <button
+                    type="button"
+                    onClick={() => setSidebar(false)}
+                    aria-label="Show all guides"
+                    title="Show all guides"
+                    className="inline-flex h-9 w-9 items-center justify-center border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  >
+                    <PanelLeftOpen className="h-4 w-4" />
+                  </button>
+                </div>
+              ) : (
+                <div className="sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto border-r border-border py-10 pr-6">
+                  <GuideNav
+                    currentSlug={currentSlug}
+                    headerAction={
+                      <button
+                        type="button"
+                        onClick={() => setSidebar(true)}
+                        aria-label="Hide sidebar"
+                        title="Hide sidebar"
+                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                      >
+                        <PanelLeftClose className="h-4 w-4" />
+                      </button>
+                    }
+                  />
+                </div>
+              )}
             </aside>
 
             <div className="min-w-0 py-10 sm:py-14">
