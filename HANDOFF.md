@@ -24,6 +24,7 @@ buildwithakash.in (the Instagram bio link) moves from Vercel to Cloudflare, and 
 - `26d45d0` Move hosting to Cloudflare Workers + D1, add ops audit form (committed the uncommitted 2026-10-28 work).
 - `efb555f` Add /free guides: one page per reel keyword.
 - `996c868` Remove client business details from free guides.
+- `410994d` Docs-style layout for /free (sidebar with search, On this page, previous/next, phone drawer). Deployed 2026-12-08 as version 1ab341d5-674f-4e57-8ff6-ea4df291821b, checked live.
 - 2026-12-08: `npm run deploy` with the pasted account token + CLOUDFLARE_ACCOUNT_ID; www custom domain attached by the deploy.
 
 ## 5. Failed attempts

@@ -63,3 +63,17 @@ describe("free guides", () => {
     }
   });
 });
+
+describe("guidePrompt", () => {
+  it("holds every step and code block, links back, and has no em dashes", async () => {
+    const { guidePrompt, GUIDES } = await import("./index");
+    for (const g of GUIDES) {
+      const p = guidePrompt(g);
+      expect(p).toContain(`# ${g.title}`);
+      g.steps.forEach((s, i) => expect(p).toContain(`### ${i + 1}. ${s.title}`));
+      g.steps.filter((s) => s.code).forEach((s) => expect(p).toContain(s.code!));
+      expect(p).toContain(`/free/${g.slug}`);
+      expect(p).not.toContain("—");
+    }
+  });
+});

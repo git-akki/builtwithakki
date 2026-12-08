@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Check, ChevronRight, Copy } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronRight, Copy, Sparkles } from "lucide-react";
 import AuditForm from "@/components/AuditForm";
 import DocsShell, { type TocItem } from "@/components/free/DocsShell";
 import NotFound from "@/pages/NotFound";
-import { CATEGORY_LABELS, ORDERED_GUIDES, findGuide, type GuideStep } from "@/content/freebies";
+import { CATEGORY_LABELS, ORDERED_GUIDES, findGuide, guidePrompt, type Guide, type GuideStep } from "@/content/freebies";
 import { track } from "@/lib/analytics";
 
 const DEFAULT_TITLE = "Akash Yadav | Web & AI Systems Engineer";
@@ -49,6 +49,36 @@ function Paragraphs({ text }: { text: string }) {
         </p>
       ))}
     </>
+  );
+}
+
+function CopyForAI({ guide }: { guide: Guide }) {
+  const [copied, setCopied] = useState(false);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(guidePrompt(guide));
+      setCopied(true);
+      track("guide_copy_ai", { slug: guide.slug });
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      /* Clipboard blocked: nothing to copy from, so leave the button as it was. */
+    }
+  };
+
+  return (
+    <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <button
+        type="button"
+        onClick={copy}
+        aria-live="polite"
+        className="inline-flex h-10 items-center gap-2 border border-border bg-card px-4 text-sm font-medium text-foreground transition-[transform,border-color,color] duration-150 ease-out hover:border-primary/60 active:scale-[0.97]"
+      >
+        {copied ? <Check className="h-4 w-4 text-primary" /> : <Sparkles className="h-4 w-4 text-primary" />}
+        {copied ? "Copied. Paste it in your AI chat" : "Copy for ChatGPT / Claude"}
+      </button>
+      <span className="text-sm text-muted-foreground">It walks you through each step on your own setup.</span>
+    </div>
   );
 }
 
@@ -133,6 +163,8 @@ const FreeGuide = () => {
             </span>
           ))}
         </p>
+
+        <CopyForAI guide={guide} />
 
         {hasNeed && (
           <section id="you-need" className="mt-10 scroll-mt-32 border border-border bg-card p-5">
