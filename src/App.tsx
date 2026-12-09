@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import AiAutomationLanding from "./pages/AiAutomationLanding";
 import Privacy from "./pages/Privacy";
+import Setup from "./pages/Setup";
 /* Guide pages carry all guide content: loaded only when someone opens /free. */
 const FreeIndex = lazy(() => import("./pages/FreeIndex"));
 const FreeGuide = lazy(() => import("./pages/FreeGuide"));
@@ -42,6 +43,7 @@ const App = () => {
           <Route path="/ai" element={<AiAutomationLanding />} />
           {/* Homepage opened at the audit form (hashScroll.ts scrolls there). */}
           <Route path="/audit" element={<Index />} />
+          <Route path="/setup" element={<Setup />} />
           <Route path="/privacy" element={<Privacy />} />
           {/* Reel keyword guides: the IG DM links to /free/<keyword>. */}
           <Route path="/free" element={<Suspense fallback={null}><FreeIndex /></Suspense>} />

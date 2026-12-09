@@ -8,6 +8,8 @@ import { findGuide } from "../src/content/freebies";
 export interface PageMeta {
   title: string;
   description: string;
+  /* Path of a page-specific 1200x630 share image; default is the 800x800 headshot. */
+  image?: string;
 }
 
 const FREE_INDEX: PageMeta = {
@@ -25,10 +27,17 @@ const AUDIT: PageMeta = {
     "Answer 3 short questions and get a written list of the first 3 things I would automate in your business. Free.",
 };
 
+const SETUP: PageMeta = {
+  title: "My desk setup | Akash Yadav",
+  description: "Every accessory on the desk where I build client systems and record content, with links.",
+  image: "/setup/og.jpg",
+};
+
 export function metaFor(pathname: string): PageMeta | undefined {
   const path = pathname.replace(/\/+$/, "") || "/";
   if (path === "/free") return FREE_INDEX;
   if (path === "/audit") return AUDIT;
+  if (path === "/setup") return SETUP;
   const match = path.match(/^\/free\/([^/]+)$/);
   if (!match) return undefined;
   let slug: string;
@@ -57,7 +66,7 @@ export function rewriteHead(html: string, url: URL): string {
   /* Always https: some scrapers drop an http image, and the site only serves https. */
   const origin = `https://${url.host}`;
   const pageUrl = `${origin}${url.pathname.replace(/\/+$/, "") || "/"}`;
-  const image = `${origin}/buildwithakash.png`;
+  const image = `${origin}${page?.image ?? "/buildwithakash.png"}`;
 
   let out = html;
   if (page) {
@@ -72,6 +81,11 @@ export function rewriteHead(html: string, url: URL): string {
   out = setMeta(out, "property", "og:url", pageUrl);
   out = setMeta(out, "property", "og:image", image);
   out = setMeta(out, "name", "twitter:image", image);
+  if (page?.image) {
+    /* Page share images are cut at 1200x630; the default headshot is 800x800. */
+    out = setMeta(out, "property", "og:image:width", "1200");
+    out = setMeta(out, "property", "og:image:height", "630");
+  }
   if (!out.includes('rel="canonical"')) {
     out = out.replace("</head>", `  <link rel="canonical" href="${attr(pageUrl)}" />\n</head>`);
   }

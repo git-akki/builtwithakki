@@ -45,6 +45,13 @@ describe("link preview tags", () => {
     expect(meta(at("/audit"), "og:url")).toBe("https://www.buildwithakash.in/audit");
   });
 
+  it("gives /setup its own title and the desk photo as the share image", () => {
+    expect(meta(at("/setup"), "og:title")).toBe("My desk setup | Akash Yadav");
+    expect(meta(at("/setup"), "og:image")).toBe("https://www.buildwithakash.in/setup/og.jpg");
+    expect(meta(at("/setup"), "og:image:width")).toBe("1200");
+    expect(meta(at("/"), "og:image:width")).toBe("800");
+  });
+
   it("matches keywords in any case and ignores unknown slugs", () => {
     expect(metaFor("/free/SPAM")).toEqual(metaFor("/free/spam"));
     expect(metaFor("/free/not-a-guide")).toBeUndefined();

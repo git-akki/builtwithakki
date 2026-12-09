@@ -37,6 +37,8 @@ buildwithakash.in (the Instagram bio link) moves from Vercel to Cloudflare, and 
 
 - 2026-12-09: link preview fix + /audit page + hash scroll (one commit, see git log). SPA meant every /free link previewed as the homepage and og:image was relative. Worker now injects per-page tags; index.html image made absolute, og:site_name and image size added.
 
+- /setup page (2026-12-09, uncommitted, deployed as b610c7f2): src/pages/Setup.tsx, src/content/setup.ts (items, ASINs, AMAZON_TAG = yadevakashh0d-21), public/setup/desk.jpg + og.jpg, route in src/App.tsx, footer link, SETUP meta in worker/meta.ts. 9 of 16 items linked with the store tag; no prices shown (Associates rule).
+
 ## 5. Failed attempts
 - First audit read "$0" on the case card as a second overnight cost. It was the count-up animation caught before it scrolled into view. Always read the component before calling something a contradiction.
 - Pre-existing type errors (not from this change): `src/components/route.ts` imports `next/server`, `reply_to` in `CreateEmailOptions`, and an `inert` prop in `WebsiteShowcase.tsx`. (2026-10-28: the first two are gone with the deleted files; `inert` remains.)
@@ -56,6 +58,8 @@ buildwithakash.in (the Instagram bio link) moves from Vercel to Cloudflare, and 
 - 2026-12-09: /audit as a Worker 302 to /#audit. LinkedIn's preview fetcher would not load it ("couldn't load a preview"), and once it had fetched through the redirect it cached /audit as the homepage. Serve a real 200 page instead, and refresh LinkedIn's cache with linkedin.com/post-inspector.
 - 2026-12-09: one browser check of /#audit landed on the form by luck; repeated checks stayed at the top. Check scroll behaviour several times from a fresh navigation before calling it working.
 
+- Amazon is blocked for the Claude in Chrome tool, so SiteStripe links cannot be fetched by Claude. Fix: store ASINs and append ?tag= in code; the tag came from one affiliate short link resolved with curl.
+
 ## 6. Next steps
 0. Optional: a 1200x630 share image (current one is 800x800 square and gets cropped on large cards).
 1. Akash: rotate the token pasted in chat (Cloudflare dashboard, API tokens), then put the new one in ~/Work/Personal/.env as CLOUDFLARE_API_TOKEN with CLOUDFLARE_ACCOUNT_ID=774ef1aff85a0f549e18d729866ed821 for future deploys.
@@ -66,3 +70,5 @@ buildwithakash.in (the Instagram bio link) moves from Vercel to Cloudflare, and 
 6. Push the branch / merge to main only after cutover (main may still auto-deploy to Vercel).
 7. Before each reel posts: re-check that guide's "Check before filming" items; if a fact changed, edit the guide and redeploy. Keep slugs in sync with topics.md (the content test enforces it).
 8. After a week on Cloudflare: delete the Vercel project and `.migration/`.
+
+- /setup: confirm the flagged items in src/content/setup.ts (`confirm` fields: MacBook size, LG model, K1 vs K11, hub, Swarm 75/65/X, desk mat), then commit the setup files.
