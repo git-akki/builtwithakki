@@ -36,11 +36,10 @@ export function amazonLink(item: SetupItem): string | undefined {
 
 export const SETUP_ITEMS: SetupItem[] = [
   {
-    name: "Apple MacBook Air M5",
+    name: "Apple MacBook Air M5 (15-inch)",
     note: "The main machine for client builds and editing.",
     group: "computer",
-    asin: "B0GR1HPR1W",
-    confirm: "13 or 15 inch? Linked: 13 inch, 16GB, 512GB, Midnight",
+    asin: "B0GR1528P7",
   },
   {
     name: "LG 34-inch UltraWide curved monitor",
@@ -76,11 +75,10 @@ export const SETUP_ITEMS: SetupItem[] = [
     confirm: "brand unknown, no link",
   },
   {
-    name: "Kreo Swarm mechanical keyboard",
+    name: "Kreo Swarm 75 mechanical keyboard",
     note: "Compact layout with purple and white keycaps. The clear cover keeps the dust off.",
     group: "input",
     asin: "B0D83LDF9N",
-    confirm: "linked the Swarm 75; there is also a Swarm 65 and Swarm X",
   },
   {
     name: "Logitech MX Master 3S",
