@@ -1,10 +1,13 @@
-# Handoff: 2026-12-08
+# Handoff: 2026-12-09
 
 ## 1. Goal
 buildwithakash.in (the Instagram bio link) moves from Vercel to Cloudflare, and becomes the home of every reel freebie: Instagram reels end "Comment KEYWORD", the DM links to buildwithakash.in/free/<keyword>, and each guide ends with the free ops audit form.
 
 ## 2. Current state
-- DEPLOYED 2026-12-08: version 80ba5004-29c4-4057-bd13-13916fae04f7, from branch `fix/ig-landing-trust-fixes` at `996c868`. Branch committed locally, NOT pushed.
+- DEPLOYED 2026-12-09 (later): version f692f071-4dff-49ca-bfe1-55d97614bbef. /audit is a real page (homepage + audit og tags from worker/meta.ts, route in src/App.tsx) and src/lib/hashScroll.ts scrolls /audit and /#audit links to the form (before this, /#audit usually stayed at the top: the browser jumps before React renders, and scroll-behavior: smooth fights repeated scrolls). Checked live in a browser. LinkedIn Featured audit card now points to /audit. Committed on `fix/ig-landing-trust-fixes` (not pushed).
+- DEPLOYED 2026-12-09: version cdd03d70-2557-4fe7-a57e-588ef5d0606a, link preview tags per page. Committed on `fix/ig-landing-trust-fixes` with the /audit work (not pushed). Checked live: /, /free and all 37 /free/<slug> return their own og:title and an absolute https og:image for WhatsApp, facebookexternalhit, LinkedInBot and browser agents. Tests 31/31.
+- Wrangler now uses an OAuth login (`npx wrangler login`, 2026-12-09), so `npm run deploy` works on this Mac without a token.
+- DEPLOYED 2026-12-08: version 80ba5004-29c4-4057-bd13-13916fae04f7, from branch `fix/ig-landing-trust-fixes` at `996c868`. Branch pushed to origin 2026-12-08 (20 commits ahead of main, no PR, not merged).
 - www.buildwithakash.in is now a Workers custom domain and serves the Cloudflare build (server: cloudflare, no x-vercel-id). /free and all 37 /free/<keyword> guides render live (checked in a real browser, ok=37).
 - Apex buildwithakash.in is STILL on Vercel (x-vercel-id) and redirects to www, so every link works, but the apex cutover is not done. REDIRECT_WWW is still "false".
 - Deploy used an account API token Akash pasted in chat on 2026-12-08 (valid on /accounts/774ef1aff85a0f549e18d729866ed821/tokens/verify). It is not saved anywhere. Its DNS permissions are unknown. The two tokens in ~/Work/Personal/.env are still dead.
@@ -18,7 +21,10 @@ buildwithakash.in (the Instagram bio link) moves from Vercel to Cloudflare, and 
 - `src/pages/FreeIndex.tsx`, `src/pages/FreeGuide.tsx`: the two pages.
 - `src/components/AuditForm.tsx`: new optional props source / heading / intro.
 - `src/App.tsx`: lazy routes /free and /free/:slug. `src/components/Footer.tsx`: "Free guides" link.
-- `wrangler.jsonc`, `worker/*`: unchanged since 26d45d0.
+- `worker/meta.ts`: rewrites the head of the served index.html: per-page title/description/og/twitter tags for /free and /free/<slug> (from findGuide), absolute https og:image and og:url plus canonical on every page.
+- `worker/meta.test.ts`: tests for the above, reads the real index.html.
+- `src/lib/hashScroll.ts` + `src/App.tsx`: /audit route and scroll-to-form on load for /audit and any #hash link.
+- `worker/index.ts`: HTML GET responses from ASSETS go through rewriteHead. `wrangler.jsonc`: unchanged since 26d45d0.
 
 ## 4. Changes made
 - `26d45d0` Move hosting to Cloudflare Workers + D1, add ops audit form (committed the uncommitted 2026-10-28 work).
@@ -28,6 +34,8 @@ buildwithakash.in (the Instagram bio link) moves from Vercel to Cloudflare, and 
 - `3190627` + `5be2971` Copy for ChatGPT / Claude: icon button (same as code copy) with hover label, top of the On this page column, beside the breadcrumb on smaller screens. Deployed as 5a8fc5a3-fcdd-494b-a948-a59b00ad1e56.
 - Copy button with ChatGPT/Claude/Gemini marks + fade label (BrandMarks.tsx), circular headshot favicon set (favicon.ico, -32, -192, -512, apple-touch-icon) linked in index.html, collapsible sidebar groups + hide/show sidebar (remembered in localStorage "free-sidebar").
 - 2026-12-08: `npm run deploy` with the pasted account token + CLOUDFLARE_ACCOUNT_ID; www custom domain attached by the deploy.
+
+- 2026-12-09: link preview fix + /audit page + hash scroll (one commit, see git log). SPA meant every /free link previewed as the homepage and og:image was relative. Worker now injects per-page tags; index.html image made absolute, og:site_name and image size added.
 
 ## 5. Failed attempts
 - First audit read "$0" on the case card as a second overnight cost. It was the count-up animation caught before it scrolled into view. Always read the component before calling something a contradiction.
@@ -42,7 +50,14 @@ buildwithakash.in (the Instagram bio link) moves from Vercel to Cloudflare, and 
 - 2026-12-08: checking /free/<slug> with curl returned 200 for every path, real or not, because the Worker serves the SPA fallback. Render pages in a browser to verify a guide exists.
 - 2026-12-07: gstack headless browser cannot read Instagram (logged out); not related to this repo.
 
+- 2026-12-09: wrangler OAuth token from 2026-10-28 had expired ("Not logged in ... could not be refreshed"). A login run outside this Mac's shell did not update ~/Library/Preferences/.wrangler/config/default.toml; running `npx wrangler login` in the app's Terminal panel did.
+- 2026-12-09: a check seconds after deploy showed old tags on / and /free (some edges still on the previous version). Re-check a minute later, or with a cache-busting query, before calling a deploy broken.
+
+- 2026-12-09: /audit as a Worker 302 to /#audit. LinkedIn's preview fetcher would not load it ("couldn't load a preview"), and once it had fetched through the redirect it cached /audit as the homepage. Serve a real 200 page instead, and refresh LinkedIn's cache with linkedin.com/post-inspector.
+- 2026-12-09: one browser check of /#audit landed on the form by luck; repeated checks stayed at the top. Check scroll behaviour several times from a fresh navigation before calling it working.
+
 ## 6. Next steps
+0. Optional: a 1200x630 share image (current one is 800x800 square and gets cropped on large cards).
 1. Akash: rotate the token pasted in chat (Cloudflare dashboard, API tokens), then put the new one in ~/Work/Personal/.env as CLOUDFLARE_API_TOKEN with CLOUDFLARE_ACCOUNT_ID=774ef1aff85a0f549e18d729866ed821 for future deploys.
 2. Apex cutover (needs Akash's OK, live DNS): note the current `@` record of buildwithakash.in, delete it, add `buildwithakash.in` as a Workers custom domain on builtwithakki. Then set REDIRECT_WWW to "true" if apex should be canonical (decide which host is canonical first), `npm run deploy`.
 3. After cutover: check https://buildwithakash.in/free and /free/spam render in a browser (the SPA returns 200 for every path, so curl proves nothing). Submit the audit form once from a guide page and confirm the D1 row source ends in guide-spam.

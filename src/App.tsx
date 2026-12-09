@@ -14,6 +14,7 @@ import NotFound from "./pages/NotFound";
 import CookieConsent from "@/components/CookieConsent";
 import { captureAttribution } from "@/lib/attribution";
 import { startAnalytics, trackScrollQuartiles } from "@/lib/analytics";
+import { scrollToHashOnLoad } from "@/lib/hashScroll";
 
 const queryClient = new QueryClient();
 
@@ -26,6 +27,7 @@ startAnalytics();
 
 const App = () => {
   useEffect(() => trackScrollQuartiles(), []);
+  useEffect(() => scrollToHashOnLoad(), []);
 
   return (
   <QueryClientProvider client={queryClient}>
@@ -38,6 +40,8 @@ const App = () => {
           {/* Destination for /mkt reels and LinkedIn case-study posts. */}
           <Route path="/ai-automation" element={<AiAutomationLanding />} />
           <Route path="/ai" element={<AiAutomationLanding />} />
+          {/* Homepage opened at the audit form (hashScroll.ts scrolls there). */}
+          <Route path="/audit" element={<Index />} />
           <Route path="/privacy" element={<Privacy />} />
           {/* Reel keyword guides: the IG DM links to /free/<keyword>. */}
           <Route path="/free" element={<Suspense fallback={null}><FreeIndex /></Suspense>} />

@@ -1,5 +1,6 @@
 import * as contact from "./contact";
 import * as audit from "./audit";
+import { rewriteHead } from "./meta";
 
 export interface Env {
   ASSETS: Fetcher;
@@ -115,6 +116,11 @@ export default {
       return handleForm(request, env, ctx, form);
     }
 
-    return env.ASSETS.fetch(request);
+    const res = await env.ASSETS.fetch(request);
+    if (request.method !== "GET" || !res.headers.get("Content-Type")?.includes("text/html")) return res;
+    const headers = new Headers(res.headers);
+    headers.delete("Content-Length");
+    headers.delete("ETag");
+    return new Response(rewriteHead(await res.text(), url), { status: res.status, headers });
   },
 } satisfies ExportedHandler<Env>;
