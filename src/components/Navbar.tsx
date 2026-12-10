@@ -1,4 +1,6 @@
 import { motion, Variants } from "framer-motion";
+import { ArrowRight } from "lucide-react";
+import { track } from "@/lib/analytics";
 import { fadeInUp } from "../utils/animations";
 import ClawBotIcon from "./ClawBotIcon";
 
@@ -25,9 +27,13 @@ const Navbar = () => {
               initial="hidden"
               animate="visible"
               href="/#book-call"
-              className="btn-premium px-4 py-2 bg-primary text-primary-foreground text-sm font-medium rounded-lg"
+              onClick={() => track("cta_click", { source: "navbar" })}
+              className="btn-premium btn btn-sm btn-solid btn-arrow"
             >
-              Book a Call
+              <span className="btn-label">Book a Call</span>
+              <span className="btn-arrow-icon" aria-hidden="true">
+                <ArrowRight className="w-3.5 h-3.5" />
+              </span>
             </motion.a>
           </div>
         </nav>

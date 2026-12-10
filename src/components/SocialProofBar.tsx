@@ -22,6 +22,10 @@ const useCounter = (target: number, duration = 1400, start = false) => {
   const [count, setCount] = useState(0);
   useEffect(() => {
     if (!start) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setCount(target);
+      return;
+    }
     let startTime: number | null = null;
     const step = (ts: number) => {
       if (!startTime) startTime = ts;
@@ -44,7 +48,7 @@ const CounterStat = ({ stat }: { stat: Stat }) => {
   return (
     <div ref={ref} className="flex flex-col gap-1 px-8 py-8 bg-background">
       <span className="text-3xl sm:text-4xl font-bold text-foreground tabular-nums tracking-tight">
-        {inView ? `${stat.prefix}${count}${stat.suffix}` : "—"}
+        {inView ? `${stat.prefix}${count}${stat.suffix}` : stat.value}
       </span>
       <span className="text-sm font-medium text-foreground/70">{stat.label}</span>
       <span className="text-xs text-muted-foreground mt-0.5">{stat.sub}</span>
@@ -53,7 +57,7 @@ const CounterStat = ({ stat }: { stat: Stat }) => {
 };
 
 const SocialProofBar = () => (
-  <section className="py-20 border-b border-border">
+  <section className="py-16 sm:py-20 border-b border-border">
     <div className="container">
       <motion.div
         variants={staggerContainer as unknown as Variants}

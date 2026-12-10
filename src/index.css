@@ -69,6 +69,126 @@
   }
 }
 
+@layer components {
+  /* ── Button system ──────────────────────────────────────────────
+     One height scale for every CTA on the site. Height is fixed rather
+     than derived from padding, and every button carries a 1px border
+     (transparent on solid variants) so an outline button is never 2px
+     taller than the solid one sitting next to it. */
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease,
+      color 0.2s ease, filter 0.2s ease;
+  }
+
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  /* Size scale: 40 / 48 / 56, an 8px step */
+  .btn { padding-inline: var(--btn-px); }
+  .btn-sm { --btn-px: 1rem;    height: 2.5rem; font-size: 0.8125rem; }
+  .btn-md { --btn-px: 1.25rem; height: 3rem;   font-size: 0.875rem; }
+  .btn-lg { --btn-px: 2rem;    height: 3.5rem; font-size: 1rem; }
+
+  /* Small buttons stay visually small but claim a 44px touch target */
+  .btn-sm::before {
+    content: "";
+    position: absolute;
+    inset: -2px 0;
+    min-height: 44px;
+  }
+
+  /* A 44px target centred on an element that is visually smaller, in both
+     axes. .btn-sm::before only grows vertically, which is right for a wide
+     button and wrong for a square icon. */
+  .tap-target {
+    position: relative;
+  }
+  .tap-target::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 44px;
+    height: 44px;
+    transform: translate(-50%, -50%);
+  }
+
+  /* Variants */
+  .btn-solid {
+    background-color: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+  }
+  .btn-solid:hover { filter: brightness(1.08); }
+
+  .btn-outline {
+    background-color: transparent;
+    border-color: hsl(var(--border));
+    color: hsl(var(--muted-foreground));
+  }
+  .btn-outline:hover {
+    background-color: hsl(var(--card));
+    border-color: hsl(var(--primary));
+    color: hsl(var(--foreground));
+  }
+
+  .btn-neutral {
+    background-color: hsl(var(--foreground));
+    color: hsl(var(--background));
+  }
+  .btn-neutral:hover { filter: brightness(1.15); }
+
+  /* ── Hover arrow ──
+     The arrow is absolutely positioned, so revealing it animates only
+     opacity and transform: the button's width never changes and nothing
+     around it shifts. Padding grows on both sides rather than just the
+     right, which buys the arrow a lane while keeping the label centred. */
+  .btn-arrow { padding-inline: calc(var(--btn-px) + 0.75rem); }
+
+  .btn-arrow > .btn-arrow-icon {
+    position: absolute;
+    right: 0.5rem;
+    top: 50%;
+    display: inline-flex;
+    opacity: 0;
+    transform: translate(-4px, -50%);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    pointer-events: none;
+  }
+  /* The label is wrapped in .btn-label because a bare text node cannot be
+     transformed. Without the wrapper only the leading icon would slide. */
+  .btn-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: transform 0.2s ease;
+  }
+  .btn-arrow:hover > .btn-arrow-icon,
+  .btn-arrow:focus-visible > .btn-arrow-icon {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+  .btn-arrow:hover > .btn-label,
+  .btn-arrow:focus-visible > .btn-label {
+    transform: translateX(-4px);
+  }
+}
+
 @layer utilities {
   .text-balance { text-wrap: balance; }
 
@@ -83,6 +203,14 @@
   /* Console status dot */
   .status-dot {
     box-shadow: 0 0 0 3px hsl(var(--primary) / 0.15);
+  }
+
+  /* Film-grain overlay, generated in place.
+     This replaced four references to https://grainy-gradients.vercel.app/noise.svg,
+     a third-party demo URL that now 404s: the texture never rendered and every
+     page load made four failed cross-origin requests for it. */
+  .noise-overlay {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
   /* Premium elevation — theme-aware layered shadows.

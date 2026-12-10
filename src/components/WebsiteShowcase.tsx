@@ -21,8 +21,8 @@ const projects: Project[] = [
     displayUrl: "vantalo.in",
     screenshot: "/screenshots/vantalo.jpg",
     type: "Agency Portfolio",
-    stack: ["React", "Tailwind", "Framer Motion"],
-    outcome: "Conversion-focused agency site, generating inbound leads",
+    stack: ["Next.js", "Tailwind", "Framer Motion"],
+    outcome: "Agency portfolio site with an online booking pop-up",
     accentColor: "#8B5CF6",
   },
   {
@@ -86,6 +86,16 @@ const projects: Project[] = [
     accentColor: "#06B6D4",
   },
   {
+    title: "Dalia Lane Yoga",
+    url: "https://dalialane.yoga",
+    displayUrl: "dalialane.yoga",
+    screenshot: "/screenshots/dalialane-yoga.jpg",
+    type: "Wellness / Email Capture",
+    stack: ["Astro", "Tailwind", "Cloudflare"],
+    outcome: "Turns visitors who scan a QR code after a class into an email list she owns, CHF 0/month to run",
+    accentColor: "#4B4166",
+  },
+  {
     title: "Jason Milne",
     url: "https://jasonmilne.com",
     displayUrl: "jasonmilne.com",
@@ -141,7 +151,7 @@ const TiltCard = ({ project }: { project: Project }) => {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Open ${project.title} in a new tab`}
-          className="p-1 rounded hover:bg-background/60 transition-colors text-muted-foreground hover:text-foreground"
+          className="tap-target p-1 rounded hover:bg-background/60 transition-colors text-muted-foreground hover:text-foreground"
           onClick={(e) => e.stopPropagation()}
         >
           <ExternalLink className="w-3 h-3" aria-hidden="true" />
@@ -169,19 +179,28 @@ const TiltCard = ({ project }: { project: Project }) => {
           </div>
         )}
 
-        {/* Hover overlay with visit link */}
+        {/* Hover overlay with visit link.
+            pointer-events has to track the hover state, not just opacity. A
+            touch device never fires onMouseEnter, so this overlay sits at
+            opacity 0 forever, and an opacity-0 element still takes taps: the
+            centre of every screenshot was an invisible link to an external
+            site. Untabbable too, via inert, so the hidden link is not a
+            keyboard trap between the cards. Touch users reach the same URL
+            through the visible icon in the browser chrome above. */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: hovered ? 1 : 0 }}
+          inert={hovered ? undefined : ""}
+          style={{ pointerEvents: hovered ? "auto" : "none" }}
           className="absolute inset-0 bg-background/70 backdrop-blur-sm flex items-center justify-center"
         >
           <a
             href={project.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-foreground text-background text-xs font-medium rounded-lg hover:opacity-90 transition-opacity"
+            className="btn btn-sm btn-neutral"
           >
-            Visit site <ExternalLink className="w-3 h-3" />
+            Visit site <ExternalLink className="w-3 h-3" aria-hidden="true" />
           </a>
         </motion.div>
       </div>
@@ -211,7 +230,7 @@ const TiltCard = ({ project }: { project: Project }) => {
 };
 
 const WebsiteShowcase = () => (
-  <section id="websites" className="py-28 border-t border-border">
+  <section id="websites" className="py-24 sm:py-32 border-t border-border">
     <div className="container">
       <motion.div
         initial="hidden"

@@ -108,7 +108,7 @@ const ThemeWrapper = ({ children }: { children: React.ReactNode }) => {
 
 const BackgroundGrid = () => (
   <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-    <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-10 mix-blend-soft-light" />
+    <div className="absolute inset-0 noise-overlay opacity-10 mix-blend-soft-light" />
     <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808008_1px,transparent_1px),linear-gradient(to_bottom,#80808008_1px,transparent_1px)] bg-[size:24px_24px] grid-mask" />
     <div className="absolute left-1/2 top-0 -z-10 -translate-x-1/2 h-[500px] w-[800px] rounded-full bg-orange-500/5 opacity-40 blur-[120px]" />
   </div>
@@ -564,34 +564,54 @@ const OptimizationFramework = () => (
                                 </div>
                             </div>
 
-                            {/* Connecting Lines (SVG Layer) */}
-                            <svg className="absolute inset-0 w-full h-full pointer-events-none overflow-visible z-0">
-                                {/* Vertical Line: Input -> Router */}
-                                <line x1="50%" y1="60" x2="50%" y2="120" stroke="#3f3f46" strokeWidth="2" strokeDasharray="4 4" />
-                                
-                                {/* Branching Lines: Router -> Models */}
-                                <path d="M 50% 180 C 50% 250, 15% 250, 15% 320" fill="none" stroke="#3f3f46" strokeWidth="2" strokeDasharray="4 4" />
-                                <path d="M 50% 180 C 50% 250, 50% 250, 50% 320" fill="none" stroke="#3f3f46" strokeWidth="2" strokeOpacity="0.5" />
-                                <path d="M 50% 180 C 50% 250, 85% 250, 85% 320" fill="none" stroke="#3f3f46" strokeWidth="2" strokeDasharray="4 4" />
+                            {/* Connecting Lines (SVG Layer).
 
-                                {/* Animated Packet - Moving on the Center Path (Balanced) */}
-                                <motion.circle 
-                                    r="4" 
-                                    fill="#f97316"
-                                    initial={{ offsetDistance: "0%" }}
-                                    animate={{ offsetDistance: "100%" }}
-                                    transition={{ 
-                                        duration: 2, 
-                                        repeat: Infinity, 
-                                        ease: "easeInOut",
-                                        repeatDelay: 1 
-                                    }}
-                                    style={{
-                                        offsetPath: "path('M 50% 60 L 50% 180 C 50% 250, 50% 250, 50% 320')",
-                                        offsetRotate: "0deg"
-                                    }}
-                                />
+                                A path's d attribute only accepts user-space
+                                numbers, never percentages, so the three
+                                branching curves here silently rendered nothing:
+                                getTotalLength() returned 0 for all of them and
+                                the section called Smart Routing showed no
+                                routing. A viewBox gives the same responsive
+                                behaviour legally, x running 0-100 across the
+                                width, and non-scaling-stroke keeps the 2px
+                                strokes even once the box is stretched. */}
+                            <svg
+                                viewBox="0 0 100 355"
+                                preserveAspectRatio="none"
+                                className="absolute inset-0 w-full h-full pointer-events-none overflow-visible z-0"
+                            >
+                                {/* Vertical Line: Input -> Router */}
+                                <line x1="50" y1="60" x2="50" y2="120" stroke="#3f3f46" strokeWidth="2" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
+
+                                {/* Branching Lines: Router -> Models */}
+                                <path d="M 50 180 C 50 250, 15 250, 15 320" fill="none" stroke="#3f3f46" strokeWidth="2" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
+                                <path d="M 50 180 C 50 250, 50 250, 50 320" fill="none" stroke="#3f3f46" strokeWidth="2" strokeOpacity="0.5" vectorEffect="non-scaling-stroke" />
+                                <path d="M 50 180 C 50 250, 85 250, 85 320" fill="none" stroke="#3f3f46" strokeWidth="2" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
                             </svg>
+
+                            {/* Animated packet, travelling the centre route.
+
+                                Deliberately a div rather than an SVG circle:
+                                the layer above is stretched horizontally by
+                                preserveAspectRatio="none", which would squash a
+                                circle into an ellipse. Its old offsetPath also
+                                used percentages, which CSS path() rejects, so
+                                the dot sat frozen in the corner. Every control
+                                point on that centre curve was x=50, so the route
+                                is a straight vertical line and a simple y
+                                animation reproduces it exactly. */}
+                            <motion.div
+                                aria-hidden="true"
+                                className="absolute left-1/2 top-0 z-0 h-2 w-2 -translate-x-1/2 rounded-full bg-orange-500"
+                                initial={{ y: 60, opacity: 0 }}
+                                animate={{ y: [60, 320], opacity: [0, 1, 1, 0] }}
+                                transition={{
+                                    duration: 2,
+                                    repeat: Infinity,
+                                    ease: "easeInOut",
+                                    repeatDelay: 1,
+                                }}
+                            />
 
                             {/* Model Layer */}
                             <div className="grid grid-cols-3 gap-4 w-full relative z-20">
@@ -796,7 +816,7 @@ const Services = () => {
                     <div className="relative aspect-square md:aspect-[4/3] bg-zinc-900/50 border border-zinc-800 rounded-2xl overflow-hidden backdrop-blur-sm p-8 flex items-center justify-center">
                          {/* Dynamic Background */}
                          <div className="absolute inset-0 bg-gradient-to-br from-orange-500/5 via-transparent to-transparent opacity-50" />
-                         <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-10 mix-blend-overlay" />
+                         <div className="absolute inset-0 noise-overlay opacity-10 mix-blend-overlay" />
                          
                          {/* Content Transition */}
                          <motion.div
@@ -1305,7 +1325,7 @@ const FAQ = () => (
 
 const CTA = () => (
   <section className="py-32 relative overflow-hidden bg-zinc-950">
-    <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-5 mix-blend-soft-light" />
+    <div className="absolute inset-0 noise-overlay opacity-5 mix-blend-soft-light" />
     <div className="container px-4 mx-auto relative z-10">
        <div className="bg-zinc-900/30 border border-zinc-800 rounded-[2rem] p-8 md:p-16 overflow-hidden relative">
           {/* Background Gradients */}
@@ -1363,16 +1383,16 @@ const CTA = () => (
 const BookMeeting = () => {
   const handleBookingClick = () => {
     window.open(
-      "https://calendar.app.google/mS1urwHfqaaBTso3A",
-      "GoogleCalendar",
-      "width=600,height=700,resizable=yes,scrollbars=yes"
+      "https://cal.com/akash-yadav-xfz9ms/automation-audit",
+      "CalCom",
+      "width=700,height=800,resizable=yes,scrollbars=yes"
     );
   };
 
   return (
     <section id="book-call" className="py-24 relative overflow-hidden bg-zinc-950">
        {/* Backgrounds */}
-       <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-5 mix-blend-soft-light" />
+       <div className="absolute inset-0 noise-overlay opacity-5 mix-blend-soft-light" />
        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-orange-500/10 blur-[120px] rounded-full pointer-events-none" />
 
        <div className="container px-4 mx-auto relative z-10">

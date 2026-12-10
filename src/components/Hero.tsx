@@ -2,9 +2,20 @@ import { useRef } from "react";
 import { motion, useMotionValue, useSpring, Variants } from "framer-motion";
 import { ArrowRight, Zap } from "lucide-react";
 import { fadeInUp, staggerContainer } from "../utils/animations";
+import { track } from "@/lib/analytics";
 import TechStack from "./TechStack";
 
-const MagneticButton = ({ children, className, href }: { children: React.ReactNode; className: string; href: string }) => {
+const MagneticButton = ({
+  children,
+  className,
+  href,
+  onClick,
+}: {
+  children: React.ReactNode;
+  className: string;
+  href: string;
+  onClick?: () => void;
+}) => {
   const ref = useRef<HTMLAnchorElement>(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -25,6 +36,7 @@ const MagneticButton = ({ children, className, href }: { children: React.ReactNo
       style={{ x: sx, y: sy }}
       onMouseMove={handleMove}
       onMouseLeave={() => { x.set(0); y.set(0); }}
+      onClick={onClick}
       whileTap={{ scale: 0.97 }}
       className={className}
     >
@@ -89,27 +101,30 @@ const Hero = () => {
           {/* CTAs */}
           <motion.div
             variants={fadeInUp as unknown as Variants}
-            className="flex flex-col sm:flex-row items-center justify-center gap-3"
+            className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3"
           >
             <MagneticButton
               href="#case-studies"
-              className="shimmer btn-premium group inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-sm font-medium rounded-md"
+              onClick={() => track("cta_click", { source: "hero-primary" })}
+              className="shimmer btn-premium btn btn-md btn-solid btn-arrow w-full sm:w-auto"
             >
-              <Zap className="w-3.5 h-3.5" aria-hidden="true" />
-              See the work
-              <motion.span
-                animate={{ x: [0, 3, 0] }}
-                transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-                aria-hidden="true"
-              >
+              <span className="btn-label">
+                <Zap className="w-3.5 h-3.5" aria-hidden="true" />
+                See the work
+              </span>
+              <span className="btn-arrow-icon" aria-hidden="true">
                 <ArrowRight className="w-3.5 h-3.5" />
-              </motion.span>
+              </span>
             </MagneticButton>
             <MagneticButton
               href="#book-call"
-              className="shimmer inline-flex items-center gap-2 px-5 py-2.5 border border-border text-sm font-medium rounded-md hover:bg-card hover:border-primary transition-all duration-200 text-muted-foreground hover:text-foreground"
+              onClick={() => track("cta_click", { source: "hero-secondary" })}
+              className="shimmer btn btn-md btn-outline btn-arrow w-full sm:w-auto"
             >
-              Get in touch
+              <span className="btn-label">Get in touch</span>
+              <span className="btn-arrow-icon" aria-hidden="true">
+                <ArrowRight className="w-3.5 h-3.5" />
+              </span>
             </MagneticButton>
           </motion.div>
 

@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView, Variants } from "framer-motion";
 import { ArrowRight, ChevronDown } from "lucide-react";
-import { fadeInUp, staggerContainer } from "../utils/animations";
+import { fadeInUp } from "../utils/animations";
 
 const caseStudies = [
   {
@@ -70,6 +70,10 @@ const useCounter = (target: number, duration = 1400, start = false) => {
   const [count, setCount] = useState(0);
   useEffect(() => {
     if (!start) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setCount(target);
+      return;
+    }
     let startTime: number | null = null;
     const step = (ts: number) => {
       if (!startTime) startTime = ts;
@@ -83,107 +87,221 @@ const useCounter = (target: number, duration = 1400, start = false) => {
   return count;
 };
 
+const STACK_BASE = 88;
+const STACK_STEP = 12;
+
 const CaseStudyCard = ({ study, index }: { study: (typeof caseStudies)[number]; index: number }) => {
   const [open, setOpen] = useState(false);
+  const [pinned, setPinned] = useState(true);
+  const pinnedRef = useRef(true);
+  const prevTopRef = useRef<number | null>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
   const statRef = useRef<HTMLDivElement>(null);
   const inView = useInView(statRef, { once: true, margin: "-80px" });
   const count = useCounter(study.hero.numeric, 1600, inView);
+  const offset = STACK_BASE + index * STACK_STEP;
+
+  /* A pinned card taller than the window it is pinned inside can never be
+     scrolled: it holds at its offset until the next card covers it, so
+     anything past the fold is unreachable rather than merely below. Expanding
+     Learn more on a phone does exactly that. So a card that no longer fits
+     stops pinning and rejoins the normal flow, where it scrolls like anything
+     else. Cards that still fit keep pinning.
+
+     Measured through a ResizeObserver rather than off the open flag, because
+     the detail panel animates its height: reading straight after the toggle
+     would measure the card before it has grown. */
+  useLayoutEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+
+    const measure = () => {
+      const fits = el.offsetHeight <= window.innerHeight - offset;
+      if (fits === pinnedRef.current) return;
+      prevTopRef.current = el.getBoundingClientRect().top;
+      pinnedRef.current = fits;
+      setPinned(fits);
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [offset]);
+
+  /* Leaving or rejoining the pin moves the card on screen, which would yank the
+     page under the thumb that just tapped. Cancel the difference so the card
+     stays exactly where it was. */
+  useLayoutEffect(() => {
+    const el = wrapRef.current;
+    const before = prevTopRef.current;
+    if (!el || before === null) return;
+    prevTopRef.current = null;
+    const after = el.getBoundingClientRect().top;
+    if (Math.abs(after - before) > 1) window.scrollBy(0, after - before);
+  }, [pinned]);
 
   return (
-    <motion.div
-      variants={fadeInUp as unknown as Variants}
-      className={`group grid lg:grid-cols-[1fr_320px] gap-10 lg:gap-16 items-start py-14 sm:py-16 ${
-        index !== 0 ? "border-t border-border" : ""
-      }`}
+    /* Each card pins under the navbar at a slightly lower offset than the one
+       before it, so the covered cards leave a 12px sliver showing and the set
+       reads as a deck rather than as panels replacing each other. Sticky lives
+       on this wrapper because a transformed ancestor would cancel it. */
+    <div
+      ref={wrapRef}
+      data-stack-card
+      className={pinned ? "sticky" : ""}
+      style={{ top: `${offset}px` }}
     >
-      {/* Left: content */}
-      <div>
-        <div className="flex items-center gap-3 mb-4">
-          <span className="text-xs font-mono text-primary uppercase tracking-[0.1em]">
-            {study.tag}
-          </span>
-          {study.primary && (
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wide px-2 py-0.5 rounded-md text-primary bg-primary/10">
-              <span className="relative flex h-1 w-1">
-                <span className="relative inline-flex rounded-full h-1 w-1 bg-emerald-500" />
+      <div className="grid lg:grid-cols-[1fr_320px] gap-10 lg:gap-16 items-start bg-background border border-border p-6 sm:p-10 origin-top will-change-[transform,opacity]">
+        {/* Left: content */}
+        <div>
+          <div className="flex items-center gap-3 mb-4">
+            <span className="text-xs font-mono text-primary uppercase tracking-[0.1em]">
+              {study.tag}
+            </span>
+            {study.primary && (
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wide px-2 py-0.5 rounded-md text-primary bg-primary/10">
+                <span className="relative flex h-1 w-1">
+                  <span className="relative inline-flex rounded-full h-1 w-1 bg-emerald-500" />
+                </span>
+                Flagship
               </span>
-              Flagship
-            </span>
-          )}
+            )}
+          </div>
+
+          <h3 className="text-2xl sm:text-3xl font-bold tracking-tight mb-4 leading-[1.15]">{study.title}</h3>
+
+          <p className="text-muted-foreground leading-relaxed max-w-xl mb-6">
+            {study.summary}
+          </p>
+
+          <div className="flex flex-wrap items-center gap-2 mb-1">
+            {study.systems.map((system) => (
+              <span
+                key={system}
+                className="px-2.5 py-1 text-xs font-medium rounded-md bg-muted/60 border border-border text-muted-foreground"
+              >
+                {system}
+              </span>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setOpen(!open)}
+            aria-expanded={open}
+            className="-mx-1 mt-3 px-1 inline-flex items-center gap-1 text-sm font-medium text-primary rounded-md hover:gap-1.5 transition-all cursor-pointer"
+          >
+            Learn more
+            <ChevronDown
+              className={`w-3.5 h-3.5 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+              aria-hidden="true"
+            />
+          </button>
+
+          <AnimatePresence initial={false}>
+            {open && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.3, ease: "easeOut" }}
+                className="overflow-hidden"
+              >
+                <p className="text-sm text-muted-foreground leading-relaxed max-w-xl pt-4">
+                  {study.detail}
+                </p>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
-        <h3 className="text-2xl sm:text-3xl font-bold tracking-tight mb-4 leading-[1.15]">{study.title}</h3>
+        {/* Right: hero stat, Apple-style */}
+        <div ref={statRef} className="lg:pt-1">
+          <div className="text-6xl sm:text-7xl font-bold text-primary tabular-nums tracking-tight leading-none">
+            {study.hero.prefix}
+            {inView ? count : study.hero.numeric}
+            {study.hero.suffix}
+          </div>
+          <div className="text-sm text-muted-foreground mt-2">{study.hero.label}</div>
 
-        <p className="text-muted-foreground leading-relaxed max-w-xl mb-6">
-          {study.summary}
-        </p>
-
-        <div className="flex flex-wrap items-center gap-2 mb-1">
-          {study.systems.map((system) => (
-            <span
-              key={system}
-              className="px-2.5 py-1 text-xs font-medium rounded-md bg-background/60 border border-border text-muted-foreground"
-            >
-              {system}
-            </span>
-          ))}
+          <div className="flex gap-8 mt-8 pt-8 border-t border-border">
+            {study.secondary.map((metric, i) => (
+              <div key={i}>
+                <div className="text-xl font-semibold tabular-nums">{metric.value}</div>
+                <div className="text-xs text-muted-foreground mt-0.5">{metric.label}</div>
+              </div>
+            ))}
+          </div>
         </div>
-
-        <button
-          type="button"
-          onClick={() => setOpen(!open)}
-          aria-expanded={open}
-          className="-mx-1 mt-3 px-1 inline-flex items-center gap-1 text-sm font-medium text-primary rounded-md hover:gap-1.5 transition-all cursor-pointer"
-        >
-          Learn more
-          <ChevronDown
-            className={`w-3.5 h-3.5 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
-            aria-hidden="true"
-          />
-        </button>
-
-        <AnimatePresence initial={false}>
-          {open && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.3, ease: "easeOut" }}
-              className="overflow-hidden"
-            >
-              <p className="text-sm text-muted-foreground leading-relaxed max-w-xl pt-4">
-                {study.detail}
-              </p>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </div>
-
-      {/* Right: hero stat, Apple-style */}
-      <div ref={statRef} className="lg:pt-1">
-        <div className="text-6xl sm:text-7xl font-bold text-primary tabular-nums tracking-tight leading-none">
-          {study.hero.prefix}
-          {inView ? count : 0}
-          {study.hero.suffix}
-        </div>
-        <div className="text-sm text-muted-foreground mt-2">{study.hero.label}</div>
-
-        <div className="flex gap-8 mt-8 pt-8 border-t border-border">
-          {study.secondary.map((metric, i) => (
-            <div key={i}>
-              <div className="text-xl font-semibold tabular-nums">{metric.value}</div>
-              <div className="text-xs text-muted-foreground mt-0.5">{metric.label}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </motion.div>
+    </div>
   );
 };
 
+/* A card that is being covered shrinks and dims in step with how much of it the
+   next card has taken. Without this the card underneath is simply sliced through
+   whatever text happens to sit at the cut, which reads as a layout fault rather
+   than as depth. Written straight to style in a rAF rather than through state,
+   so scrolling does not re-render four cards a frame. */
+const useStackDepth = (stackRef: React.RefObject<HTMLDivElement>) => {
+  useEffect(() => {
+    const stack = stackRef.current;
+    if (!stack) return;
+
+    /* Reduced motion drops the scale, which is movement, but keeps the fade.
+       Dimming is what stops a covered card reading as sliced text, so removing
+       it would leave those users with the worse layout, not a calmer one. */
+    const shrink = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 0.05;
+    const cards = Array.from(stack.querySelectorAll<HTMLElement>("[data-stack-card]"));
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      for (let i = 0; i < cards.length - 1; i++) {
+        const inner = cards[i].firstElementChild as HTMLElement | null;
+        if (!inner) continue;
+        const height = cards[i].offsetHeight;
+        const gap = cards[i + 1].getBoundingClientRect().top - cards[i].getBoundingClientRect().top;
+        const covered = Math.min(Math.max((height - gap) / height, 0), 1);
+        /* Smoothstep rather than a straight ramp. A card stays at full strength
+           while enough of it is showing to read, then drops away quickly once
+           it is mostly behind the next one, instead of spending the whole
+           scroll as half-legible text competing with the card in front. */
+        const t = Math.min(Math.max((covered - 0.25) / 0.45, 0), 1);
+        const recede = t * t * (3 - 2 * t);
+        inner.style.transform = `scale(${1 - recede * shrink})`;
+        inner.style.opacity = `${1 - recede * 0.88}`;
+      }
+    };
+
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [stackRef]);
+};
+
 const CaseStudies = () => {
+  const stackRef = useRef<HTMLDivElement>(null);
+  useStackDepth(stackRef);
+
   return (
-    <section id="case-studies" className="py-24 sm:py-32">
+    /* The section carries a faint ground so the cards, which sit at the page
+       background lightness, read as a surface above it while they stack. */
+    <section id="case-studies" className="py-24 sm:py-32 bg-muted/50">
       <div className="container">
         <motion.div
           initial="hidden"
@@ -198,16 +316,13 @@ const CaseStudies = () => {
           </h2>
         </motion.div>
 
-        <motion.div
-          variants={staggerContainer as unknown as Variants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-        >
+        {/* No entrance animation on the cards: the stack is the reveal, and a
+            fade-and-rise on top of it would be the same motion played twice. */}
+        <div ref={stackRef}>
           {caseStudies.map((study, index) => (
             <CaseStudyCard key={index} study={study} index={index} />
           ))}
-        </motion.div>
+        </div>
 
         <motion.div
           variants={fadeInUp as unknown as Variants}
