@@ -39,6 +39,8 @@ buildwithakash.in (the Instagram bio link) moves from Vercel to Cloudflare, and 
 
 - /setup page (2026-12-09, uncommitted, deployed as b610c7f2): src/pages/Setup.tsx, src/content/setup.ts (items, ASINs, AMAZON_TAG = yadevakashh0d-21), public/setup/desk.jpg + og.jpg, route in src/App.tsx, footer link, SETUP meta in worker/meta.ts. 9 of 16 items linked with the store tag; no prices shown (Associates rule).
 
+- /setup room walk-in (2026-12-10, deployed 3814bd36, uncommitted): src/pages/Setup.tsx is now a scroll-driven camera over public/setup/room-{3000,1600}.webp (stops in STOPS, framing in camera()); the old list page is src/pages/SetupClassic.tsx and serves visitors with reduced motion on.
+
 ## 5. Failed attempts
 - First audit read "$0" on the case card as a second overnight cost. It was the count-up animation caught before it scrolled into view. Always read the component before calling something a contradiction.
 - Pre-existing type errors (not from this change): `src/components/route.ts` imports `next/server`, `reply_to` in `CreateEmailOptions`, and an `inert` prop in `WebsiteShowcase.tsx`. (2026-10-28: the first two are gone with the deleted files; `inert` remains.)
@@ -59,6 +61,8 @@ buildwithakash.in (the Instagram bio link) moves from Vercel to Cloudflare, and 
 - 2026-12-09: one browser check of /#audit landed on the form by luck; repeated checks stayed at the top. Check scroll behaviour several times from a fresh navigation before calling it working.
 
 - Amazon is blocked for the Claude in Chrome tool, so SiteStripe links cannot be fetched by Claude. Fix: store ASINs and append ?tag= in code; the tag came from one affiliate short link resolved with curl.
+
+- 2026-12-10: vite build and wrangler died (esbuild exit 137 / spawn ENOEXEC). Cause: node_modules/wrangler/node_modules/@esbuild/darwin-arm64/bin/esbuild and wrangler/node_modules/esbuild/bin/esbuild were 0 bytes, and the root esbuild binary was SIGKILLed (all hard-linked, link count 2). Fix: copy the root binary to a new file in place, and restore the empty ones from `npm pack @esbuild/darwin-arm64@<ver>` / `npm pack esbuild@<ver>`. Check with `find node_modules -type f -size 0 -perm +111`.
 
 ## 6. Next steps
 0. Optional: a 1200x630 share image (current one is 800x800 square and gets cropped on large cards).
