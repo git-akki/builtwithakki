@@ -1,21 +1,6 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
-import {
-  AnimatePresence,
-  motion,
-  useMotionValueEvent,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-  type MotionValue,
-} from "framer-motion";
-import { ArrowUpRight, Plus, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ArrowUpRight, Lightbulb, LightbulbOff, X } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SetupClassic from "@/pages/SetupClassic";
@@ -27,17 +12,14 @@ import {
   type SetupItem,
 } from "@/content/setup";
 
-/* The room walk-in: one photo of the room (public/setup/room-pink-*.webp), a sticky stage,
-   and scroll moving a camera from stop to stop. Only transforms animate, so it stays
-   on the GPU. Visitors who ask for reduced motion get the classic page instead. */
+/* The flashlight room: the desk photo sits in the dark and the visitor's cursor (or a
+   tap on phones) is a torch. Gear the torch touches lights up and can be opened. A
+   switch turns the room on. Only CSS variables change per frame, so React does not
+   re-render while the torch moves. Visitors who ask for reduced motion get the
+   classic page instead. */
 
 const DEFAULT_TITLE = "Akash Yadav | Web & AI Systems Engineer";
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
-/* Layout box for the photo (3:4); the camera scales this box. */
-const BOX_W = 1000;
-const BOX_H = (BOX_W * 4) / 3;
-const LQIP =
-  "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/wAARCAAgABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDOjQkZxUwhLDpUtjNEybXIUjv61rWscDDO4dK9CtiuS90ejzGQ0DBc4orUkaEOASME80VksS7bCuctbXCD5HBLVeNy+R5A57gVz7S5AIODTobuWBw0bninKmm20YNK9zoknef76bSB6daKdYalHdRL5ihX/nRWkFZWNorQ/9k=";
 
 function item(name: string): SetupItem {
   const found = SETUP_ITEMS.find((i) => i.name === name);
@@ -45,115 +27,69 @@ function item(name: string): SetupItem {
   return found;
 }
 
-interface Stop {
-  /* Point to centre, in % of the photo. */
-  focus: [number, number];
-  /* Share of the photo's width to show (1 = whole width). */
-  w: number;
-  title?: string;
+/* Gear you can find in the photo (public/setup/room-pink-*.webp): short label, where
+   it sits in % [x, y], and what opens when you tap it. Items not in this photo
+   (mic, boom arm, iPhone, hub) show only in "See everything". */
+interface Spot {
+  label: string;
+  at: [number, number];
   items: SetupItem[];
 }
 
-const STOPS: Stop[] = [
-  { focus: [50, 48], w: 1, items: [] },
+const SPOTS: Spot[] = [
   {
-    focus: [50, 33],
-    w: 0.9,
-    title: "Star lights",
+    label: "Star lights",
+    at: [50, 32],
     items: [item("Star curtain lights")],
   },
   {
-    focus: [30, 58],
-    w: 0.6,
-    title: "LG UltraWide",
+    label: "LG UltraWide",
+    at: [30, 56],
     items: [item("LG 34-inch UltraWide curved monitor")],
   },
   {
-    focus: [21, 68],
-    w: 0.45,
-    title: "Arm & cable",
-    items: [item("Amazon Basics monitor arm"), item("HDMI cable")],
+    label: "Monitor arm",
+    at: [13, 68],
+    items: [item("Amazon Basics monitor arm")],
+  },
+  { label: "HDMI cable", at: [30, 69], items: [item("HDMI cable")] },
+  {
+    label: "Kreo Swarm 75",
+    at: [34, 74],
+    items: [item("Kreo Swarm 75 mechanical keyboard")],
   },
   {
-    focus: [40, 73],
-    w: 0.52,
-    title: "Kreo Swarm 75 & MX Master 3S",
-    items: [
-      item("Kreo Swarm 75 mechanical keyboard"),
-      item("Logitech MX Master 3S"),
-      item("World map desk mat (large)"),
-    ],
+    label: "MX Master 3S",
+    at: [53, 71],
+    items: [item("Logitech MX Master 3S")],
   },
   {
-    focus: [19, 73],
-    w: 0.36,
-    title: "Phone stand",
+    label: "Desk mat",
+    at: [22, 78],
+    items: [item("World map desk mat (large)")],
+  },
+  {
+    label: "Phone stand",
+    at: [18, 72],
     items: [item("Portronics phone stand")],
   },
+  { label: "Plant", at: [58, 60], items: [item("Artificial plant")] },
   {
-    focus: [72, 62],
-    w: 0.45,
-    title: "MacBook Air M5",
-    items: [
-      item("Apple MacBook Air M5 (15-inch)"),
-      item("Portronics laptop stand"),
-      item("Honeywell USB-C multiport hub"),
-    ],
+    label: "MacBook Air M5",
+    at: [75, 55],
+    items: [item("Apple MacBook Air M5 (15-inch)")],
   },
-  { focus: [50, 60], w: 1, items: [] },
+  {
+    label: "Laptop stand",
+    at: [70, 67],
+    items: [item("Portronics laptop stand")],
+  },
+  {
+    label: "L-shaped desk",
+    at: [80, 84],
+    items: [item("L-shaped corner desk")],
+  },
 ];
-const LAST = STOPS.length - 1;
-
-/* Where each item sits in the room photo (room-pink-*.webp), in % [x, y]. Items not
-   in this photo (mic, boom arm, iPhone, hub) appear only in "See everything". */
-const ROOM_SPOTS: Record<string, [number, number]> = {
-  "Star curtain lights": [50, 32],
-  "LG 34-inch UltraWide curved monitor": [30, 58],
-  "Amazon Basics monitor arm": [13, 68],
-  "HDMI cable": [30, 69],
-  "Kreo Swarm 75 mechanical keyboard": [34, 74],
-  "Logitech MX Master 3S": [53, 71],
-  "World map desk mat (large)": [24, 77],
-  "Portronics phone stand": [18, 72],
-  "Artificial plant": [58, 60],
-  "Apple MacBook Air M5 (15-inch)": [75, 56],
-  "Portronics laptop stand": [70, 67],
-  "L-shaped corner desk": [80, 84],
-};
-
-const easeInOut = (t: number) =>
-  t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
-const clamp = (v: number, lo: number, hi: number) =>
-  Math.min(hi, Math.max(lo, v));
-
-/* Camera for a scroll position k (0..LAST): moves in the first 65% of each step, then
-   holds on the stop so it can be looked at. */
-function camera(k: number, vw: number, vh: number) {
-  const i = clamp(Math.floor(k), 0, LAST);
-  const j = Math.min(i + 1, LAST);
-  const move = easeInOut(clamp((k - i) / 0.65, 0, 1));
-  const a = STOPS[i];
-  const b = STOPS[j];
-  const cover = Math.max(vw / BOX_W, vh / BOX_H);
-  /* Frame a 3:2 region w wide: fit its width, and on tall screens also fill most of
-     the height, so phones get a real close-up instead of the whole room. */
-  const scaleOf = (s: Stop) =>
-    s.w >= 1
-      ? cover
-      : Math.max(
-          cover,
-          vw / (s.w * BOX_W),
-          (0.6 * vh) / ((s.w * BOX_W * 2) / 3),
-        );
-  const s = Math.exp(
-    Math.log(scaleOf(a)) + (Math.log(scaleOf(b)) - Math.log(scaleOf(a))) * move,
-  );
-  const fx = a.focus[0] + (b.focus[0] - a.focus[0]) * move;
-  const fy = a.focus[1] + (b.focus[1] - a.focus[1]) * move;
-  const x = clamp(vw / 2 - (fx / 100) * BOX_W * s, vw - BOX_W * s, 0);
-  const y = clamp(vh / 2 - (fy / 100) * BOX_H * s, vh - BOX_H * s, 0);
-  return { s, x, y, stop: move > 0.5 ? j : i };
-}
 
 function ItemRows({ items }: { items: SetupItem[] }) {
   return (
@@ -284,303 +220,313 @@ function Sheet({
   );
 }
 
-function Hotspot({
-  it,
-  scale,
-  onOpen,
-}: {
-  it: SetupItem;
-  scale: MotionValue<number>;
-  onOpen: (it: SetupItem) => void;
-}) {
-  const inverse = useTransform(scale, (s) => 1 / s);
-  const [x, y] = ROOM_SPOTS[it.name] ?? [0, 0];
-  return (
-    <motion.button
-      type="button"
-      aria-label={it.name}
-      onClick={() => onOpen(it)}
-      style={{ left: `${x}%`, top: `${y}%`, scale: inverse }}
-      className="absolute -ml-4 -mt-4 flex h-8 w-8 items-center justify-center rounded-full"
-    >
-      <span className="absolute h-8 w-8 rounded-full bg-white/25 backdrop-blur-sm" />
-      <span className="relative h-2.5 w-2.5 rounded-full bg-white shadow" />
-    </motion.button>
-  );
-}
-
-const RoomWalk = () => {
-  const sectionRef = useRef<HTMLElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
-  const size = useRef({ w: 1, h: 1 });
-  const [ready, setReady] = useState(false);
-  const [lit, setLit] = useState(false);
-  const [stop, setStop] = useState(0);
+const FlashlightRoom = () => {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const torch = useRef({ x: 0.5, y: 0.6, tx: 0.5, ty: 0.6, r: 0, tr: 0 });
+  const touched = useRef(false);
+  const litKey = useRef("");
+  const [lit, setLit] = useState<number[]>([]);
+  const [found, setFound] = useState<Set<number>>(() => new Set());
+  const [awake, setAwake] = useState(false);
+  const [lightsOn, setLightsOn] = useState(false);
   const [sheet, setSheet] = useState<SheetContent>(null);
+  const lightsRef = useRef(false);
+  lightsRef.current = lightsOn;
 
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end end"],
-  });
-  /* Smooths wheel steps; damped so it never overshoots. */
-  const progress = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 40,
-    mass: 0.4,
-  });
-  const k = useTransform(progress, (p) => p * LAST);
-
-  useLayoutEffect(() => {
-    const el = stageRef.current;
-    if (!el) return;
-    const measure = () => {
-      size.current = { w: el.clientWidth, h: el.clientHeight };
-      k.set(k.get() + 1e-6);
-    };
-    measure();
-    setReady(true);
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [k]);
-
-  const scale = useTransform(
-    k,
-    (v) => camera(v, size.current.w, size.current.h).s,
-  );
-  const x = useTransform(k, (v) => camera(v, size.current.w, size.current.h).x);
-  const y = useTransform(k, (v) => camera(v, size.current.w, size.current.h).y);
-  const introOpacity = useTransform(k, [0, 0.35], [1, 0]);
-
-  useMotionValueEvent(k, "change", (v) => {
-    const next = camera(v, size.current.w, size.current.h).stop;
-    setStop((cur) => (cur === next ? cur : next));
-  });
-
-  /* The lights flick on shortly after the room appears. */
+  /* One loop: ease the torch toward its target, write CSS variables, and work out
+     which gear sits inside the beam. Paused while the room is off screen. */
   useEffect(() => {
-    const t = window.setTimeout(() => setLit(true), 500);
-    return () => window.clearTimeout(t);
+    const box = boxRef.current;
+    if (!box) return;
+    let raf = 0;
+    let visible = true;
+    const t0 = performance.now();
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !raf) raf = requestAnimationFrame(tick);
+    });
+    io.observe(box);
+
+    function tick(now: number) {
+      raf = 0;
+      if (!box || !visible) return;
+      const t = torch.current;
+      const w = box.clientWidth;
+      const h = box.clientHeight;
+      const beam = Math.max(70, w * (w < 500 ? 0.25 : 0.19));
+      if (!touched.current) {
+        /* Before the visitor moves, the torch drifts on its own as a hint. */
+        const s = (now - t0) / 1000;
+        t.tx = 0.45 + 0.24 * Math.sin(s * 0.55);
+        t.ty = 0.66 + 0.1 * Math.sin(s * 0.9 + 1);
+      }
+      t.tr = lightsRef.current ? Math.hypot(w, h) * 1.2 : beam;
+      t.x += (t.tx - t.x) * 0.14;
+      t.y += (t.ty - t.y) * 0.14;
+      t.r += (t.tr - t.r) * (lightsRef.current ? 0.06 : 0.12);
+      box.style.setProperty("--x", `${(t.x * w).toFixed(1)}px`);
+      box.style.setProperty("--y", `${(t.y * h).toFixed(1)}px`);
+      box.style.setProperty("--r", `${t.r.toFixed(1)}px`);
+
+      /* Gear in the beam, nearest first: the nearest one gets the label. */
+      const near: [number, number][] = [];
+      if (!lightsRef.current) {
+        SPOTS.forEach((sp, i) => {
+          const d = Math.hypot(
+            (sp.at[0] / 100 - t.x) * w,
+            (sp.at[1] / 100 - t.y) * h,
+          );
+          if (d < beam * 0.55) near.push([d, i]);
+        });
+      }
+      const inBeam = near.sort((a, b) => a[0] - b[0]).map(([, i]) => i);
+      const key = inBeam.join(",");
+      if (key !== litKey.current) {
+        litKey.current = key;
+        setLit(inBeam);
+        if (touched.current && inBeam.length) {
+          setFound((prev) => {
+            if (inBeam.every((i) => prev.has(i))) return prev;
+            const next = new Set(prev);
+            inBeam.forEach((i) => next.add(i));
+            return next;
+          });
+        }
+      }
+      raf = requestAnimationFrame(tick);
+    }
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+    };
   }, []);
 
-  const goTo = useCallback((i: number) => {
-    const el = sectionRef.current;
-    if (!el) return;
-    const top = el.getBoundingClientRect().top + window.scrollY;
-    const travel = el.offsetHeight - window.innerHeight;
-    /* Land just after the camera has arrived, in the hold. */
-    const target = i === 0 ? 0 : Math.min(1, (i - 1 + 0.75) / LAST);
-    window.scrollTo({ top: top + travel * target, behavior: "smooth" });
+  /* Finding everything switches the lights on by itself. */
+  useEffect(() => {
+    if (found.size === SPOTS.length) {
+      const id = setTimeout(() => setLightsOn(true), 700);
+      return () => clearTimeout(id);
+    }
+  }, [found]);
+
+  const aim = useCallback((clientX: number, clientY: number) => {
+    const box = boxRef.current;
+    if (!box) return;
+    const r = box.getBoundingClientRect();
+    const t = torch.current;
+    t.tx = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+    t.ty = Math.min(1, Math.max(0, (clientY - r.top) / r.height));
+    if (!touched.current) {
+      touched.current = true;
+      setAwake(true);
+    }
   }, []);
 
-  const current = STOPS[stop];
-  const atEnd = stop === LAST;
-  const spotted = SETUP_ITEMS.filter((i) => ROOM_SPOTS[i.name]);
+  const total = SPOTS.length;
+  const shown = (i: number) => lightsOn || lit.includes(i);
 
   return (
-    <>
-      <section
-        ref={sectionRef}
-        aria-label="A walk through my desk setup"
-        style={{ height: `${STOPS.length * 85}svh` }}
-        className="relative bg-neutral-950"
+    <section
+      aria-label="My desk, explored with a torch"
+      className="relative overflow-hidden bg-[#0a0612] px-4 pb-10 pt-6 sm:pt-8"
+    >
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 pb-4 text-white">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-4xl">
+          {lightsOn ? "The whole desk." : "Find my gear."}
+        </h1>
+        <p className="text-sm tabular-nums text-white/60" aria-live="polite">
+          {found.size === total
+            ? "Found everything"
+            : `${found.size} of ${total} found`}
+        </p>
+      </div>
+
+      <div
+        ref={boxRef}
+        onPointerMove={(e) => {
+          if (e.pointerType === "mouse") aim(e.clientX, e.clientY);
+        }}
+        onPointerDown={(e) => aim(e.clientX, e.clientY)}
+        className="relative mx-auto aspect-[3/4] w-full max-w-[min(100%,calc((100svh-12rem)*0.75))] cursor-none select-none overflow-hidden rounded-2xl [touch-action:manipulation]"
+        style={
+          {
+            "--x": "50%",
+            "--y": "60%",
+            "--r": "0px",
+          } as React.CSSProperties
+        }
       >
-        <div
-          ref={stageRef}
-          className="sticky top-16 h-[calc(100svh-4rem)] overflow-hidden"
-          style={{ backgroundImage: `url(${LQIP})`, backgroundSize: "cover" }}
-        >
-          {/* The room. */}
-          <motion.div
-            className="absolute left-0 top-0 origin-top-left will-change-transform"
-            style={{
-              width: BOX_W,
-              height: BOX_H,
-              x,
-              y,
-              scale,
-              opacity: ready ? 1 : 0,
-            }}
-          >
-            <picture>
-              <source
-                media="(min-width: 768px)"
-                srcSet="/setup/room-pink-1500.webp"
-                type="image/webp"
-              />
-              <source srcSet="/setup/room-pink-1000.webp" type="image/webp" />
-              <img
-                src="/setup/room-pink-1000.jpg"
-                alt="My corner desk in purple light under warm star curtain lights: LG ultrawide monitor on an arm, MacBook Air on a stand, purple and white keyboard on a world map desk mat"
-                width={BOX_W}
-                height={BOX_H}
-                fetchPriority="high"
-                decoding="async"
-                className="h-full w-full select-none"
-                draggable={false}
-              />
-            </picture>
-
-            <AnimatePresence>
-              {atEnd &&
-                spotted.map((it, i) => (
-                  <motion.div
-                    key={it.name}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0, transition: { duration: 0.15 } }}
-                    transition={{
-                      duration: 0.3,
-                      ease: EASE_OUT,
-                      delay: 0.1 + i * 0.03,
-                    }}
-                  >
-                    <Hotspot
-                      it={it}
-                      scale={scale}
-                      onOpen={(o) => setSheet({ title: o.name, items: [o] })}
-                    />
-                  </motion.div>
-                ))}
-            </AnimatePresence>
-          </motion.div>
-
-          {/* Lights off, then on: a dark veil that flickers away. */}
-          <motion.div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-neutral-950"
-            initial={{ opacity: 0.94 }}
-            animate={
-              lit
-                ? { opacity: [0.94, 0.5, 0.85, 0.3, 0.6, 0] }
-                : { opacity: 0.94 }
-            }
-            transition={{
-              duration: 1.4,
-              times: [0, 0.15, 0.3, 0.5, 0.65, 1],
-              ease: "easeInOut",
-            }}
+        <picture>
+          <source
+            media="(min-width: 768px)"
+            srcSet="/setup/room-pink-1500.webp"
+            type="image/webp"
           />
-          {/* A soft scrim so the words stay readable over the photo. */}
+          <source srcSet="/setup/room-pink-1000.webp" type="image/webp" />
+          <img
+            src="/setup/room-pink-1000.jpg"
+            alt="My corner desk in purple light under warm star curtain lights: LG ultrawide monitor on an arm, MacBook Air on a stand, purple and white keyboard on a world map desk mat"
+            width={1000}
+            height={1333}
+            fetchPriority="high"
+            decoding="async"
+            draggable={false}
+            className="absolute inset-0 h-full w-full object-cover brightness-[0.26] saturate-[0.8]"
+          />
+        </picture>
+        {/* The same photo at full brightness, shown only inside the beam. */}
+        <img
+          src="/setup/room-pink-1000.jpg"
+          srcSet="/setup/room-pink-1000.webp 1000w, /setup/room-pink-1500.webp 1500w"
+          sizes="(min-width: 768px) 700px, 100vw"
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+          style={{
+            WebkitMaskImage:
+              "radial-gradient(circle var(--r) at var(--x) var(--y), #000 35%, rgba(0,0,0,0.55) 62%, transparent 100%)",
+            maskImage:
+              "radial-gradient(circle var(--r) at var(--x) var(--y), #000 35%, rgba(0,0,0,0.55) 62%, transparent 100%)",
+          }}
+        />
+
+        {SPOTS.map((sp, i) => {
+          const on = shown(i);
+          const right = sp.at[0] > 60;
+          return (
+            <button
+              key={sp.label}
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (on) setSheet({ title: sp.label, items: sp.items });
+                else aim(e.clientX, e.clientY);
+              }}
+              aria-label={sp.label}
+              tabIndex={0}
+              onFocus={() => {
+                const box = boxRef.current;
+                if (!box) return;
+                const r = box.getBoundingClientRect();
+                aim(
+                  r.left + (sp.at[0] / 100) * r.width,
+                  r.top + (sp.at[1] / 100) * r.height,
+                );
+              }}
+              className="group absolute flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-white"
+              style={{ left: `${sp.at[0]}%`, top: `${sp.at[1]}%` }}
+            >
+              <span
+                className="block h-3 w-3 rounded-full bg-white transition-[opacity,transform,box-shadow] duration-300 ease-out"
+                style={{
+                  opacity: on ? 1 : 0,
+                  transform: on ? "scale(1)" : "scale(0.4)",
+                  boxShadow: on
+                    ? "0 0 0 6px rgba(255,255,255,0.18), 0 0 24px 6px rgba(255,214,120,0.55)"
+                    : "none",
+                }}
+              />
+              <span
+                className={`pointer-events-none absolute top-1/2 whitespace-nowrap rounded-full bg-black/60 px-3 py-1 text-sm font-medium text-white backdrop-blur transition-[opacity,transform] duration-300 ease-out ${right ? "right-full mr-1" : "left-full ml-1"}`}
+                style={{
+                  opacity: lit[0] === i && !lightsOn ? 1 : 0,
+                  transform: `translateY(-50%) translateX(${lit[0] === i && !lightsOn ? 0 : right ? 6 : -6}px)`,
+                }}
+              >
+                {sp.label}
+              </span>
+              {lightsOn && (
+                <span
+                  className={`pointer-events-none absolute top-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-black/60 px-3 py-1 text-sm font-medium text-white opacity-0 backdrop-blur transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 ${right ? "right-full mr-1" : "left-full ml-1"}`}
+                >
+                  {sp.label}
+                </span>
+              )}
+            </button>
+          );
+        })}
+
+        {/* The torch's rim, so the beam reads as light rather than a hole. */}
+        {!lightsOn && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/70 via-black/25 to-transparent"
+            className="pointer-events-none absolute left-0 top-0 rounded-full"
+            style={{
+              width: "calc(var(--r) * 2)",
+              height: "calc(var(--r) * 2)",
+              transform:
+                "translate(calc(var(--x) - var(--r)), calc(var(--y) - var(--r)))",
+              boxShadow: "inset 0 0 60px 10px rgba(255,220,150,0.08)",
+            }}
           />
+        )}
 
-          {/* Opening words. */}
-          <motion.div
-            style={{ opacity: introOpacity }}
-            className="pointer-events-none absolute inset-x-0 bottom-0 px-6 pb-12 sm:px-12 sm:pb-16"
-          >
-            <motion.h1
-              initial={{ opacity: 0, y: 14, filter: "blur(8px)" }}
-              animate={lit ? { opacity: 1, y: 0, filter: "blur(0px)" } : {}}
-              transition={{ duration: 0.8, ease: EASE_OUT, delay: 1 }}
-              className="text-4xl font-semibold tracking-tight text-white sm:text-6xl"
-            >
-              Step inside.
-            </motion.h1>
+        <AnimatePresence>
+          {!awake && !lightsOn && (
             <motion.p
-              initial={{ opacity: 0 }}
-              animate={lit ? { opacity: 0.7 } : {}}
-              transition={{ duration: 0.8, delay: 1.5 }}
-              className="mt-3 text-white"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{
+                opacity: 1,
+                y: 0,
+                transition: { delay: 0.8, duration: 0.5, ease: EASE_OUT },
+              }}
+              exit={{ opacity: 0, transition: { duration: 0.2 } }}
+              className="pointer-events-none absolute inset-x-0 top-6 text-center text-sm text-white/80"
             >
-              Scroll to look around my desk.
+              <span className="hidden [@media(hover:hover)]:inline">
+                Move your mouse. It is a torch.
+              </span>
+              <span className="[@media(hover:hover)]:hidden">
+                Tap around. Your finger is a torch.
+              </span>
             </motion.p>
-          </motion.div>
+          )}
+        </AnimatePresence>
 
-          {/* One stop at a time: just the name; details live behind the plus. Every
-              name is always rendered in one grid cell and only the current one is
-              shown, so fast scrolling can never leave a stale name behind. */}
-          <div className="absolute inset-x-0 bottom-0 grid items-end px-6 pb-10 pr-14 sm:px-12 sm:pb-14">
-            {STOPS.map((s, i) => {
-              if (!s.title && i !== LAST) return null;
-              const on = i === stop;
-              return (
-                <motion.div
-                  key={i}
-                  aria-hidden={!on}
-                  initial={false}
-                  animate={
-                    on
-                      ? { opacity: 1, y: 0, filter: "blur(0px)" }
-                      : { opacity: 0, y: 10, filter: "blur(6px)" }
-                  }
-                  transition={{ duration: on ? 0.45 : 0.2, ease: EASE_OUT }}
-                  className={`col-start-1 row-start-1 text-white ${on ? "" : "pointer-events-none"}`}
-                >
-                  {i === LAST ? (
-                    <>
-                      <p className="text-3xl font-semibold tracking-tight sm:text-5xl">
-                        The whole desk.
-                      </p>
-                      <button
-                        type="button"
-                        tabIndex={on ? 0 : -1}
-                        onClick={() =>
-                          setSheet({
-                            title: "Everything on the desk",
-                            items: SETUP_ITEMS,
-                            grouped: true,
-                          })
-                        }
-                        className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-medium text-neutral-900 transition-transform duration-150 active:scale-[0.97]"
-                      >
-                        See everything
-                      </button>
-                    </>
-                  ) : (
-                    <button
-                      type="button"
-                      tabIndex={on ? 0 : -1}
-                      onClick={() =>
-                        setSheet({ title: s.title ?? "", items: s.items })
-                      }
-                      className="group flex items-center gap-4 text-left transition-transform duration-150 active:scale-[0.97]"
-                    >
-                      <span className="text-3xl font-semibold tracking-tight sm:text-5xl">
-                        {s.title}
-                      </span>
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 backdrop-blur transition-colors duration-150 group-hover:bg-white/25">
-                        <Plus className="h-5 w-5" aria-hidden="true" />
-                      </span>
-                    </button>
-                  )}
-                </motion.div>
-              );
-            })}
-          </div>
+        <button
+          type="button"
+          onClick={() => setLightsOn((v) => !v)}
+          aria-pressed={lightsOn}
+          aria-label={lightsOn ? "Turn the lights off" : "Turn the lights on"}
+          className="absolute bottom-4 right-4 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white backdrop-blur transition-[transform,background-color] duration-150 hover:bg-white/25 active:scale-[0.97]"
+        >
+          {lightsOn ? (
+            <LightbulbOff className="h-5 w-5" aria-hidden="true" />
+          ) : (
+            <Lightbulb className="h-5 w-5" aria-hidden="true" />
+          )}
+        </button>
 
-          {/* Where you are: one dot per stop, tap to jump. */}
-          <nav
-            aria-label="Desk stops"
-            className="absolute right-3 top-1/2 flex -translate-y-1/2 flex-col gap-1 sm:right-6"
-          >
-            {STOPS.map((s, i) => (
-              <button
-                key={i}
-                type="button"
-                onClick={() => goTo(i)}
-                aria-label={s.title ?? (i === 0 ? "Start" : "The whole desk")}
-                aria-current={i === stop ? "step" : undefined}
-                className="flex h-6 w-6 items-center justify-center"
-              >
-                <span
-                  className={`block w-1.5 rounded-full transition-all duration-300 ${
-                    i === stop
-                      ? "h-5 bg-white"
-                      : "h-1.5 bg-white/40 hover:bg-white/70"
-                  }`}
-                />
-              </button>
-            ))}
-          </nav>
-        </div>
-      </section>
+        <AnimatePresence>
+          {lightsOn && (
+            <motion.button
+              type="button"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{
+                opacity: 1,
+                y: 0,
+                transition: { delay: 0.3, duration: 0.4, ease: EASE_OUT },
+              }}
+              exit={{ opacity: 0, transition: { duration: 0.15 } }}
+              onClick={() =>
+                setSheet({
+                  title: "Everything on the desk",
+                  items: SETUP_ITEMS,
+                  grouped: true,
+                })
+              }
+              className="absolute bottom-4 left-4 cursor-pointer rounded-full bg-white px-5 py-3 text-sm font-medium text-neutral-900 transition-transform duration-150 active:scale-[0.97]"
+            >
+              See everything
+            </motion.button>
+          )}
+        </AnimatePresence>
+      </div>
 
       <Sheet content={sheet} onClose={() => setSheet(null)} />
-    </>
+    </section>
   );
 };
 
@@ -600,7 +546,7 @@ const Setup = () => {
     <div className="min-h-screen bg-background text-foreground">
       <Navbar />
       <main id="main-content" className="pt-16">
-        <RoomWalk />
+        <FlashlightRoom />
         <div className="container max-w-3xl py-20 text-center">
           <p className="text-2xl font-semibold tracking-tight sm:text-3xl">
             Want this kind of setup working for your business?
