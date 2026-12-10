@@ -329,13 +329,25 @@ const FlashlightRoom = () => {
   return (
     <section
       aria-label="My desk, explored with a torch"
-      className="relative overflow-hidden bg-[#0a0612] px-4 pb-10 pt-6 sm:pt-8"
+      className="relative overflow-hidden bg-[#0a0612] px-4 pb-10 pt-6 sm:pt-8 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-10 lg:px-10 lg:py-6"
     >
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 pb-4 text-white">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-4xl">
+      {/* The same photo, blurred and dark, fills the space around it. */}
+      <img
+        src="/setup/room-pink-1000.webp"
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-3xl brightness-[0.35]"
+      />
+      {/* Phones: title and counter sit above the photo. Desktop: they flank it, so the
+          photo can take the full height of the screen. */}
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 pb-4 text-white lg:contents">
+        <h1 className="relative text-2xl font-semibold tracking-tight sm:text-4xl lg:col-start-1 lg:row-start-1 lg:self-end lg:justify-self-end lg:pb-2 lg:text-right lg:text-5xl">
           {lightsOn ? "The whole desk." : "Find my gear."}
         </h1>
-        <p className="text-sm tabular-nums text-white/60" aria-live="polite">
+        <p
+          className="text-sm tabular-nums text-white/60 lg:col-start-3 lg:row-start-1 lg:self-end lg:pb-3"
+          aria-live="polite"
+        >
           {found.size === total
             ? "Found everything"
             : `${found.size} of ${total} found`}
@@ -348,7 +360,7 @@ const FlashlightRoom = () => {
           if (e.pointerType === "mouse") aim(e.clientX, e.clientY);
         }}
         onPointerDown={(e) => aim(e.clientX, e.clientY)}
-        className="relative mx-auto aspect-[3/4] w-full max-w-[min(100%,calc((100svh-12rem)*0.75))] cursor-none select-none overflow-hidden rounded-2xl [touch-action:manipulation]"
+        className="relative mx-auto aspect-[3/4] w-full max-w-[min(100%,calc((100svh-12rem)*0.75))] cursor-none lg:col-start-2 lg:row-start-1 lg:w-[calc((100svh-7rem)*0.75)] lg:max-w-none select-none overflow-hidden rounded-2xl [touch-action:manipulation]"
         style={
           {
             "--x": "50%",

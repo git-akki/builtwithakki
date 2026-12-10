@@ -45,6 +45,8 @@ buildwithakash.in (the Instagram bio link) moves from Vercel to Cloudflare, and 
 
 - /setup flashlight room (2026-12-10, deployed 05cec856, uncommitted): Akash disliked the scroll zoom. Setup.tsx is now FlashlightRoom: dark photo, cursor or tap is a torch (CSS vars --x/--y/--r set in one rAF loop, full-bright copy masked by a radial gradient), SPOTS list for findable gear, "N of 12 found" counter, lights switch, all found turns lights on. Only the nearest lit item shows a label.
 
+- /setup full-height desktop photo (2026-12-10, deployed 986fd17c, uncommitted): on lg screens the room section is a 3-column grid (title left, photo centre at calc((100svh-7rem)*0.75) wide, counter right), and a blurred dark copy of the photo fills the background. Phones unchanged. Akash still to confirm this is what he meant versus an edge-to-edge landscape crop.
+
 ## 5. Failed attempts
 - First audit read "$0" on the case card as a second overnight cost. It was the count-up animation caught before it scrolled into view. Always read the component before calling something a contradiction.
 - Pre-existing type errors (not from this change): `src/components/route.ts` imports `next/server`, `reply_to` in `CreateEmailOptions`, and an `inert` prop in `WebsiteShowcase.tsx`. (2026-10-28: the first two are gone with the deleted files; `inert` remains.)
