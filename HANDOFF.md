@@ -47,6 +47,8 @@ buildwithakash.in (the Instagram bio link) moves from Vercel to Cloudflare, and 
 
 - /setup full-height desktop photo (2026-12-10, deployed 986fd17c, uncommitted): on lg screens the room section is a 3-column grid (title left, photo centre at calc((100svh-7rem)*0.75) wide, counter right), and a blurred dark copy of the photo fills the background. Phones unchanged. Akash still to confirm this is what he meant versus an edge-to-edge landscape crop.
 
+- /setup full-width desktop photo (2026-12-10, uncommitted): Akash wanted full width too. On lg the stage is one screen tall (container-type size) and the 3:4 photo box spans the full width, positioned with top: clamp(...) to show the band centred at 58% of the photo height; title and counter float over the top. Star lights, desk mat and desk spots moved inward so all 12 sit inside that band.
+
 ## 5. Failed attempts
 - First audit read "$0" on the case card as a second overnight cost. It was the count-up animation caught before it scrolled into view. Always read the component before calling something a contradiction.
 - Pre-existing type errors (not from this change): `src/components/route.ts` imports `next/server`, `reply_to` in `CreateEmailOptions`, and an `inert` prop in `WebsiteShowcase.tsx`. (2026-10-28: the first two are gone with the deleted files; `inert` remains.)

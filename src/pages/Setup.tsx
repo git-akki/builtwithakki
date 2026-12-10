@@ -39,7 +39,7 @@ interface Spot {
 const SPOTS: Spot[] = [
   {
     label: "Star lights",
-    at: [50, 32],
+    at: [43, 42],
     items: [item("Star curtain lights")],
   },
   {
@@ -65,7 +65,7 @@ const SPOTS: Spot[] = [
   },
   {
     label: "Desk mat",
-    at: [22, 78],
+    at: [24, 75],
     items: [item("World map desk mat (large)")],
   },
   {
@@ -86,7 +86,7 @@ const SPOTS: Spot[] = [
   },
   {
     label: "L-shaped desk",
-    at: [80, 84],
+    at: [86, 75],
     items: [item("L-shaped corner desk")],
   },
 ];
@@ -329,19 +329,19 @@ const FlashlightRoom = () => {
   return (
     <section
       aria-label="My desk, explored with a torch"
-      className="relative overflow-hidden bg-[#0a0612] px-4 pb-10 pt-6 sm:pt-8 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-10 lg:px-10 lg:py-6"
+      className="relative overflow-hidden bg-[#0a0612] px-4 pb-10 pt-6 sm:pt-8 lg:p-0"
     >
-      {/* The same photo, blurred and dark, fills the space around it. */}
+      {/* The same photo, blurred and dark, fills the space around it (phones and tablets). */}
       <img
         src="/setup/room-pink-1000.webp"
         alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-3xl brightness-[0.35]"
+        className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-3xl brightness-[0.35] lg:hidden"
       />
-      {/* Phones: title and counter sit above the photo. Desktop: they flank it, so the
-          photo can take the full height of the screen. */}
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 pb-4 text-white lg:contents">
-        <h1 className="relative text-2xl font-semibold tracking-tight sm:text-4xl lg:col-start-1 lg:row-start-1 lg:self-end lg:justify-self-end lg:pb-2 lg:text-right lg:text-5xl">
+      {/* Phones: title and counter sit above the photo. Desktop: they float over its top
+          edge, because the photo fills the whole screen. */}
+      <div className="relative mx-auto flex max-w-5xl items-center justify-between gap-4 pb-4 text-white lg:pointer-events-none lg:absolute lg:inset-x-0 lg:top-0 lg:z-10 lg:max-w-none lg:bg-gradient-to-b lg:from-black/50 lg:to-transparent lg:px-10 lg:pb-16 lg:pt-8">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">
           {lightsOn ? "The whole desk." : "Find my gear."}
         </h1>
         <p
@@ -354,127 +354,131 @@ const FlashlightRoom = () => {
         </p>
       </div>
 
-      <div
-        ref={boxRef}
-        onPointerMove={(e) => {
-          if (e.pointerType === "mouse") aim(e.clientX, e.clientY);
-        }}
-        onPointerDown={(e) => aim(e.clientX, e.clientY)}
-        className="relative mx-auto aspect-[3/4] w-full max-w-[min(100%,calc((100svh-12rem)*0.75))] cursor-none lg:col-start-2 lg:row-start-1 lg:w-[calc((100svh-7rem)*0.75)] lg:max-w-none select-none overflow-hidden rounded-2xl [touch-action:manipulation]"
-        style={
-          {
-            "--x": "50%",
-            "--y": "60%",
-            "--r": "0px",
-          } as React.CSSProperties
-        }
-      >
-        <picture>
-          <source
-            media="(min-width: 768px)"
-            srcSet="/setup/room-pink-1500.webp"
-            type="image/webp"
-          />
-          <source srcSet="/setup/room-pink-1000.webp" type="image/webp" />
+      {/* The stage. Phones: the whole photo. Desktop: the photo spans the full width
+          and the stage, one screen tall, shows its middle band (desk, screens and the
+          lower stars). */}
+      <div className="relative mx-auto w-full max-w-[min(100%,calc((100svh-12rem)*0.75))] lg:h-[calc(100svh-4rem)] lg:max-w-none lg:overflow-hidden lg:[container-type:size]">
+        <div
+          ref={boxRef}
+          onPointerMove={(e) => {
+            if (e.pointerType === "mouse") aim(e.clientX, e.clientY);
+          }}
+          onPointerDown={(e) => aim(e.clientX, e.clientY)}
+          className="relative aspect-[3/4] w-full cursor-none select-none overflow-hidden rounded-2xl [touch-action:manipulation] lg:absolute lg:left-0 lg:top-[clamp(calc(100cqh_-_133.333cqw),calc(50cqh_-_77.333cqw),0px)] lg:rounded-none"
+          style={
+            {
+              "--x": "50%",
+              "--y": "60%",
+              "--r": "0px",
+            } as React.CSSProperties
+          }
+        >
+          <picture>
+            <source
+              media="(min-width: 768px)"
+              srcSet="/setup/room-pink-1500.webp"
+              type="image/webp"
+            />
+            <source srcSet="/setup/room-pink-1000.webp" type="image/webp" />
+            <img
+              src="/setup/room-pink-1000.jpg"
+              alt="My corner desk in purple light under warm star curtain lights: LG ultrawide monitor on an arm, MacBook Air on a stand, purple and white keyboard on a world map desk mat"
+              width={1000}
+              height={1333}
+              fetchPriority="high"
+              decoding="async"
+              draggable={false}
+              className="absolute inset-0 h-full w-full object-cover brightness-[0.26] saturate-[0.8]"
+            />
+          </picture>
+          {/* The same photo at full brightness, shown only inside the beam. */}
           <img
             src="/setup/room-pink-1000.jpg"
-            alt="My corner desk in purple light under warm star curtain lights: LG ultrawide monitor on an arm, MacBook Air on a stand, purple and white keyboard on a world map desk mat"
-            width={1000}
-            height={1333}
-            fetchPriority="high"
-            decoding="async"
+            srcSet="/setup/room-pink-1000.webp 1000w, /setup/room-pink-1500.webp 1500w"
+            sizes="(min-width: 768px) 700px, 100vw"
+            alt=""
+            aria-hidden="true"
             draggable={false}
-            className="absolute inset-0 h-full w-full object-cover brightness-[0.26] saturate-[0.8]"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+            style={{
+              WebkitMaskImage:
+                "radial-gradient(circle var(--r) at var(--x) var(--y), #000 35%, rgba(0,0,0,0.55) 62%, transparent 100%)",
+              maskImage:
+                "radial-gradient(circle var(--r) at var(--x) var(--y), #000 35%, rgba(0,0,0,0.55) 62%, transparent 100%)",
+            }}
           />
-        </picture>
-        {/* The same photo at full brightness, shown only inside the beam. */}
-        <img
-          src="/setup/room-pink-1000.jpg"
-          srcSet="/setup/room-pink-1000.webp 1000w, /setup/room-pink-1500.webp 1500w"
-          sizes="(min-width: 768px) 700px, 100vw"
-          alt=""
-          aria-hidden="true"
-          draggable={false}
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover"
-          style={{
-            WebkitMaskImage:
-              "radial-gradient(circle var(--r) at var(--x) var(--y), #000 35%, rgba(0,0,0,0.55) 62%, transparent 100%)",
-            maskImage:
-              "radial-gradient(circle var(--r) at var(--x) var(--y), #000 35%, rgba(0,0,0,0.55) 62%, transparent 100%)",
-          }}
-        />
 
-        {SPOTS.map((sp, i) => {
-          const on = shown(i);
-          const right = sp.at[0] > 60;
-          return (
-            <button
-              key={sp.label}
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (on) setSheet({ title: sp.label, items: sp.items });
-                else aim(e.clientX, e.clientY);
-              }}
-              aria-label={sp.label}
-              tabIndex={0}
-              onFocus={() => {
-                const box = boxRef.current;
-                if (!box) return;
-                const r = box.getBoundingClientRect();
-                aim(
-                  r.left + (sp.at[0] / 100) * r.width,
-                  r.top + (sp.at[1] / 100) * r.height,
-                );
-              }}
-              className="group absolute flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-white"
-              style={{ left: `${sp.at[0]}%`, top: `${sp.at[1]}%` }}
-            >
-              <span
-                className="block h-3 w-3 rounded-full bg-white transition-[opacity,transform,box-shadow] duration-300 ease-out"
-                style={{
-                  opacity: on ? 1 : 0,
-                  transform: on ? "scale(1)" : "scale(0.4)",
-                  boxShadow: on
-                    ? "0 0 0 6px rgba(255,255,255,0.18), 0 0 24px 6px rgba(255,214,120,0.55)"
-                    : "none",
+          {SPOTS.map((sp, i) => {
+            const on = shown(i);
+            const right = sp.at[0] > 60;
+            return (
+              <button
+                key={sp.label}
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (on) setSheet({ title: sp.label, items: sp.items });
+                  else aim(e.clientX, e.clientY);
                 }}
-              />
-              <span
-                className={`pointer-events-none absolute top-1/2 whitespace-nowrap rounded-full bg-black/60 px-3 py-1 text-sm font-medium text-white backdrop-blur transition-[opacity,transform] duration-300 ease-out ${right ? "right-full mr-1" : "left-full ml-1"}`}
-                style={{
-                  opacity: lit[0] === i && !lightsOn ? 1 : 0,
-                  transform: `translateY(-50%) translateX(${lit[0] === i && !lightsOn ? 0 : right ? 6 : -6}px)`,
+                aria-label={sp.label}
+                tabIndex={0}
+                onFocus={() => {
+                  const box = boxRef.current;
+                  if (!box) return;
+                  const r = box.getBoundingClientRect();
+                  aim(
+                    r.left + (sp.at[0] / 100) * r.width,
+                    r.top + (sp.at[1] / 100) * r.height,
+                  );
                 }}
+                className="group absolute flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-white"
+                style={{ left: `${sp.at[0]}%`, top: `${sp.at[1]}%` }}
               >
-                {sp.label}
-              </span>
-              {lightsOn && (
                 <span
-                  className={`pointer-events-none absolute top-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-black/60 px-3 py-1 text-sm font-medium text-white opacity-0 backdrop-blur transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 ${right ? "right-full mr-1" : "left-full ml-1"}`}
+                  className="block h-3 w-3 rounded-full bg-white transition-[opacity,transform,box-shadow] duration-300 ease-out"
+                  style={{
+                    opacity: on ? 1 : 0,
+                    transform: on ? "scale(1)" : "scale(0.4)",
+                    boxShadow: on
+                      ? "0 0 0 6px rgba(255,255,255,0.18), 0 0 24px 6px rgba(255,214,120,0.55)"
+                      : "none",
+                  }}
+                />
+                <span
+                  className={`pointer-events-none absolute top-1/2 whitespace-nowrap rounded-full bg-black/60 px-3 py-1 text-sm font-medium text-white backdrop-blur transition-[opacity,transform] duration-300 ease-out ${right ? "right-full mr-1" : "left-full ml-1"}`}
+                  style={{
+                    opacity: lit[0] === i && !lightsOn ? 1 : 0,
+                    transform: `translateY(-50%) translateX(${lit[0] === i && !lightsOn ? 0 : right ? 6 : -6}px)`,
+                  }}
                 >
                   {sp.label}
                 </span>
-              )}
-            </button>
-          );
-        })}
+                {lightsOn && (
+                  <span
+                    className={`pointer-events-none absolute top-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-black/60 px-3 py-1 text-sm font-medium text-white opacity-0 backdrop-blur transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 ${right ? "right-full mr-1" : "left-full ml-1"}`}
+                  >
+                    {sp.label}
+                  </span>
+                )}
+              </button>
+            );
+          })}
 
-        {/* The torch's rim, so the beam reads as light rather than a hole. */}
-        {!lightsOn && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute left-0 top-0 rounded-full"
-            style={{
-              width: "calc(var(--r) * 2)",
-              height: "calc(var(--r) * 2)",
-              transform:
-                "translate(calc(var(--x) - var(--r)), calc(var(--y) - var(--r)))",
-              boxShadow: "inset 0 0 60px 10px rgba(255,220,150,0.08)",
-            }}
-          />
-        )}
-
+          {/* The torch's rim, so the beam reads as light rather than a hole. */}
+          {!lightsOn && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-0 top-0 rounded-full"
+              style={{
+                width: "calc(var(--r) * 2)",
+                height: "calc(var(--r) * 2)",
+                transform:
+                  "translate(calc(var(--x) - var(--r)), calc(var(--y) - var(--r)))",
+                boxShadow: "inset 0 0 60px 10px rgba(255,220,150,0.08)",
+              }}
+            />
+          )}
+        </div>
         <AnimatePresence>
           {!awake && !lightsOn && (
             <motion.p
@@ -485,7 +489,7 @@ const FlashlightRoom = () => {
                 transition: { delay: 0.8, duration: 0.5, ease: EASE_OUT },
               }}
               exit={{ opacity: 0, transition: { duration: 0.2 } }}
-              className="pointer-events-none absolute inset-x-0 top-6 text-center text-sm text-white/80"
+              className="pointer-events-none absolute inset-x-0 top-6 text-center text-sm text-white/80 lg:bottom-8 lg:top-auto lg:text-base"
             >
               <span className="hidden [@media(hover:hover)]:inline">
                 Move your mouse. It is a torch.
