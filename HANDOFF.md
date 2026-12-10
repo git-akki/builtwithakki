@@ -41,6 +41,8 @@ buildwithakash.in (the Instagram bio link) moves from Vercel to Cloudflare, and 
 
 - /setup room walk-in (2026-12-10, deployed 3814bd36, uncommitted): src/pages/Setup.tsx is now a scroll-driven camera over public/setup/room-{3000,1600}.webp (stops in STOPS, framing in camera()); the old list page is src/pages/SetupClassic.tsx and serves visitors with reduced motion on.
 
+- /setup pink photo (2026-12-10, deployed 38b82f2d, uncommitted): room photo swapped to the purple-light shot (public/setup/room-pink-{1500,1000}.webp + 1000.jpg, old room-* files removed). Hotspots now come from ROOM_SPOTS in Setup.tsx (mic, boom arm, iPhone and hub are not in this photo, so they show only in See everything; the Kreo mic stop was dropped). Stop names are all rendered in one grid cell and only the current one is shown, which fixed a stale name after fast scrolling.
+
 ## 5. Failed attempts
 - First audit read "$0" on the case card as a second overnight cost. It was the count-up animation caught before it scrolled into view. Always read the component before calling something a contradiction.
 - Pre-existing type errors (not from this change): `src/components/route.ts` imports `next/server`, `reply_to` in `CreateEmailOptions`, and an `inert` prop in `WebsiteShowcase.tsx`. (2026-10-28: the first two are gone with the deleted files; `inert` remains.)

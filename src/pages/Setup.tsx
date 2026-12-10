@@ -27,7 +27,7 @@ import {
   type SetupItem,
 } from "@/content/setup";
 
-/* The room walk-in: one photo of the room (public/setup/room-*.webp), a sticky stage,
+/* The room walk-in: one photo of the room (public/setup/room-pink-*.webp), a sticky stage,
    and scroll moving a camera from stop to stop. Only transforms animate, so it stays
    on the GPU. Visitors who ask for reduced motion get the classic page instead. */
 
@@ -37,7 +37,7 @@ const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 const BOX_W = 1000;
 const BOX_H = (BOX_W * 4) / 3;
 const LQIP =
-  "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/wAARCAAgABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwC9g+lNYZFSo8bL8zAEVYSKJlOGFZOVjSxRwcdKKsER44IPaimpAcs5la4dVLdfWpLae4gkZCx5HQ1LcwqJSykhhzVVriSOTcjDI9q0burEWNHRFl3ymRmIJyM0VFp2sOtxiRA27iioZSP/2Q==";
+  "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/wAARCAAgABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDOjQkZxUwhLDpUtjNEybXIUjv61rWscDDO4dK9CtiuS90ejzGQ0DBc4orUkaEOASME80VksS7bCuctbXCD5HBLVeNy+R5A57gVz7S5AIODTobuWBw0bninKmm20YNK9zoknef76bSB6daKdYalHdRL5ihX/nRWkFZWNorQ/9k=";
 
 function item(name: string): SetupItem {
   const found = SETUP_ITEMS.find((i) => i.name === name);
@@ -55,28 +55,28 @@ interface Stop {
 }
 
 const STOPS: Stop[] = [
-  { focus: [50, 50], w: 1, items: [] },
+  { focus: [50, 48], w: 1, items: [] },
   {
-    focus: [50, 31],
-    w: 0.85,
+    focus: [50, 33],
+    w: 0.9,
     title: "Star lights",
     items: [item("Star curtain lights")],
   },
   {
-    focus: [27, 61],
-    w: 0.58,
+    focus: [30, 58],
+    w: 0.6,
     title: "LG UltraWide",
     items: [item("LG 34-inch UltraWide curved monitor")],
   },
   {
-    focus: [15, 73],
-    w: 0.42,
+    focus: [21, 68],
+    w: 0.45,
     title: "Arm & cable",
     items: [item("Amazon Basics monitor arm"), item("HDMI cable")],
   },
   {
-    focus: [42, 76],
-    w: 0.5,
+    focus: [40, 73],
+    w: 0.52,
     title: "Kreo Swarm 75 & MX Master 3S",
     items: [
       item("Kreo Swarm 75 mechanical keyboard"),
@@ -85,20 +85,14 @@ const STOPS: Stop[] = [
     ],
   },
   {
-    focus: [21, 78],
-    w: 0.3,
+    focus: [19, 73],
+    w: 0.36,
     title: "Phone stand",
     items: [item("Portronics phone stand")],
   },
   {
-    focus: [64, 66],
-    w: 0.42,
-    title: "Kreo mic",
-    items: [item("Kreo USB microphone (white)"), item("Mic boom arm")],
-  },
-  {
-    focus: [74, 62],
-    w: 0.4,
+    focus: [72, 62],
+    w: 0.45,
     title: "MacBook Air M5",
     items: [
       item("Apple MacBook Air M5 (15-inch)"),
@@ -106,16 +100,26 @@ const STOPS: Stop[] = [
       item("Honeywell USB-C multiport hub"),
     ],
   },
-  { focus: [50, 64], w: 1, items: [] },
+  { focus: [50, 60], w: 1, items: [] },
 ];
 const LAST = STOPS.length - 1;
 
-/* Item spots are stored for the landscape crop (desk.jpg): the crop starts 44% down
-   the room photo and is half its height. */
-const toRoom = ([x, y]: [number, number]): [number, number] => [
-  x,
-  44 + y * 0.5,
-];
+/* Where each item sits in the room photo (room-pink-*.webp), in % [x, y]. Items not
+   in this photo (mic, boom arm, iPhone, hub) appear only in "See everything". */
+const ROOM_SPOTS: Record<string, [number, number]> = {
+  "Star curtain lights": [50, 32],
+  "LG 34-inch UltraWide curved monitor": [30, 58],
+  "Amazon Basics monitor arm": [13, 68],
+  "HDMI cable": [30, 69],
+  "Kreo Swarm 75 mechanical keyboard": [34, 74],
+  "Logitech MX Master 3S": [53, 71],
+  "World map desk mat (large)": [24, 77],
+  "Portronics phone stand": [18, 72],
+  "Artificial plant": [58, 60],
+  "Apple MacBook Air M5 (15-inch)": [75, 56],
+  "Portronics laptop stand": [70, 67],
+  "L-shaped corner desk": [80, 84],
+};
 
 const easeInOut = (t: number) =>
   t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
@@ -290,7 +294,7 @@ function Hotspot({
   onOpen: (it: SetupItem) => void;
 }) {
   const inverse = useTransform(scale, (s) => 1 / s);
-  const [x, y] = toRoom(it.spot ?? [0, 0]);
+  const [x, y] = ROOM_SPOTS[it.name] ?? [0, 0];
   return (
     <motion.button
       type="button"
@@ -371,7 +375,7 @@ const RoomWalk = () => {
 
   const current = STOPS[stop];
   const atEnd = stop === LAST;
-  const spotted = SETUP_ITEMS.filter((i) => i.spot);
+  const spotted = SETUP_ITEMS.filter((i) => ROOM_SPOTS[i.name]);
 
   return (
     <>
@@ -401,13 +405,13 @@ const RoomWalk = () => {
             <picture>
               <source
                 media="(min-width: 768px)"
-                srcSet="/setup/room-3000.webp"
+                srcSet="/setup/room-pink-1500.webp"
                 type="image/webp"
               />
-              <source srcSet="/setup/room-1600.webp" type="image/webp" />
+              <source srcSet="/setup/room-pink-1000.webp" type="image/webp" />
               <img
-                src="/setup/room-1600.jpg"
-                alt="My corner desk under star curtain lights: LG ultrawide monitor on an arm, MacBook Air on a stand, white Kreo microphone on a boom arm, purple and white keyboard"
+                src="/setup/room-pink-1000.jpg"
+                alt="My corner desk in purple light under warm star curtain lights: LG ultrawide monitor on an arm, MacBook Air on a stand, purple and white keyboard on a world map desk mat"
                 width={BOX_W}
                 height={BOX_H}
                 fetchPriority="high"
@@ -486,30 +490,34 @@ const RoomWalk = () => {
             </motion.p>
           </motion.div>
 
-          {/* One stop at a time: just the name. Details live behind the plus. */}
-          <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-6 px-6 pb-10 sm:px-12 sm:pb-14">
-            <AnimatePresence mode="wait">
-              {(current.title || atEnd) && (
+          {/* One stop at a time: just the name; details live behind the plus. Every
+              name is always rendered in one grid cell and only the current one is
+              shown, so fast scrolling can never leave a stale name behind. */}
+          <div className="absolute inset-x-0 bottom-0 grid items-end px-6 pb-10 pr-14 sm:px-12 sm:pb-14">
+            {STOPS.map((s, i) => {
+              if (!s.title && i !== LAST) return null;
+              const on = i === stop;
+              return (
                 <motion.div
-                  key={atEnd ? "end" : current.title}
-                  initial={{ opacity: 0, y: 14, filter: "blur(8px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  exit={{
-                    opacity: 0,
-                    y: -6,
-                    filter: "blur(4px)",
-                    transition: { duration: 0.18 },
-                  }}
-                  transition={{ duration: 0.45, ease: EASE_OUT }}
-                  className="text-white"
+                  key={i}
+                  aria-hidden={!on}
+                  initial={false}
+                  animate={
+                    on
+                      ? { opacity: 1, y: 0, filter: "blur(0px)" }
+                      : { opacity: 0, y: 10, filter: "blur(6px)" }
+                  }
+                  transition={{ duration: on ? 0.45 : 0.2, ease: EASE_OUT }}
+                  className={`col-start-1 row-start-1 text-white ${on ? "" : "pointer-events-none"}`}
                 >
-                  {atEnd ? (
+                  {i === LAST ? (
                     <>
                       <p className="text-3xl font-semibold tracking-tight sm:text-5xl">
                         The whole desk.
                       </p>
                       <button
                         type="button"
+                        tabIndex={on ? 0 : -1}
                         onClick={() =>
                           setSheet({
                             title: "Everything on the desk",
@@ -525,16 +533,14 @@ const RoomWalk = () => {
                   ) : (
                     <button
                       type="button"
+                      tabIndex={on ? 0 : -1}
                       onClick={() =>
-                        setSheet({
-                          title: current.title ?? "",
-                          items: current.items,
-                        })
+                        setSheet({ title: s.title ?? "", items: s.items })
                       }
                       className="group flex items-center gap-4 text-left transition-transform duration-150 active:scale-[0.97]"
                     >
                       <span className="text-3xl font-semibold tracking-tight sm:text-5xl">
-                        {current.title}
+                        {s.title}
                       </span>
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 backdrop-blur transition-colors duration-150 group-hover:bg-white/25">
                         <Plus className="h-5 w-5" aria-hidden="true" />
@@ -542,8 +548,8 @@ const RoomWalk = () => {
                     </button>
                   )}
                 </motion.div>
-              )}
-            </AnimatePresence>
+              );
+            })}
           </div>
 
           {/* Where you are: one dot per stop, tap to jump. */}
